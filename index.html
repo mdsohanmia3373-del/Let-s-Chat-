@@ -2357,6 +2357,17 @@
         }
       }).catch(() => {});
     }
+      (function addTopApkButton() {
+    if (document.getElementById("topAppDownloadBtn")) return;
+    const btn = document.createElement("a");
+    btn.id = "topAppDownloadBtn";
+    btn.href = "https://github.com/mdsohanmia3373-del/lets-chat-android/releases/latest/download/app-debug.apk";
+    btn.download = "app-debug.apk";
+    btn.textContent = "APK";
+    btn.style.cssText = "position:fixed;top:10px;right:12px;z-index:9998;padding:6px 11px;border-radius:8px;background:#e11d48;color:#fff;font-size:12px;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.35);";
+    document.body.appendChild(btn);
+  })();
+
   </script>
 </body>
 </html>
