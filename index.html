@@ -17,7 +17,7 @@
     .app-shell{
       background:#111827;
       min-height:100vh;
-      padding-bottom:88px;
+      padding-bottom:108px;
     }
     header{
       background:linear-gradient(180deg,#1f2937 0%,#111827 100%);
@@ -306,6 +306,7 @@
       align-items:center;
       gap:10px;
       min-width:0;
+      pointer-events:none;
     }
     .row-ico-box{
       width:28px;
@@ -334,6 +335,7 @@
       color:#6b7280;
       font-size:15px;
       flex-shrink:0;
+      pointer-events:none;
     }
     .pill-switch{
       display:inline-flex;
@@ -343,15 +345,16 @@
       padding:2px;
       gap:2px;
       flex-shrink:0;
+      pointer-events:none;
     }
-    .pill-switch span{
+    .pill-switch .pill-opt{
       font-size:10.5px;
       font-weight:700;
       padding:3px 8px;
       border-radius:999px;
       color:#9ca3af;
     }
-    .pill-switch span.on{
+    .pill-switch .pill-opt.on{
       background:#10b981;
       color:#06281e;
     }
@@ -1000,6 +1003,7 @@
     let subListTab = "new";
     let langBn = true;
     let lockEnabled = false;
+    let settingToast = "";
 
     function showTab(t, btn){
       tab = t;
@@ -1080,71 +1084,82 @@
                 <span class="profile-sub">ID: letchat_user</span>
               </div>
             </div>
-            <button class="edit-mini-btn" title="Edit Profile" onclick="openModal('profileEdit')">✎</button>
+            <button type="button" class="edit-mini-btn" title="Edit Profile" onclick="openModal('profileEdit')">✎</button>
           </div>
 
-          <div class="group-title">সাধারণ</div>
+          ${settingToast ? `<div class="status-note" style="padding:0 4px">${settingToast}</div>` : ''}
+
+          <div class="group-title">${langBn ? 'সাধারণ' : 'General'}</div>
           <div class="section-card">
-            <div class="menu-row" onclick="toggleLang()">
+            <div role="button" tabindex="0" class="menu-row" onclick="toggleLang()">
               <div class="menu-row-left">
                 <div class="row-ico-box">A/ক</div>
-                <div><span class="row-label">ভাষা / Language</span><span class="row-hint">ইন্টারফেস ভাষা পরিবর্তন</span></div>
+                <div>
+                  <span class="row-label">${langBn ? 'ভাষা / Language' : 'Language / ভাষা'}</span>
+                  <span class="row-hint">${langBn ? 'বর্তমান: বাংলা' : 'Current: English'}</span>
+                </div>
               </div>
               <div class="pill-switch">
-                <span class="${langBn ? 'on' : ''}">বাংলা</span>
-                <span class="${!langBn ? 'on' : ''}">ENG</span>
+                <span class="pill-opt ${langBn ? 'on' : ''}">বাংলা</span>
+                <span class="pill-opt ${!langBn ? 'on' : ''}">ENG</span>
               </div>
             </div>
-            <div class="menu-row" onclick="toggleLock()">
+            <div role="button" tabindex="0" class="menu-row" onclick="toggleLock()">
               <div class="menu-row-left">
                 <div class="row-ico-box">🔒</div>
-                <div><span class="row-label">অ্যাপ লক / সিকিউরিটি</span><span class="row-hint">প্রোফাইল ও চ্যাট সুরক্ষা</span></div>
+                <div>
+                  <span class="row-label">${langBn ? 'অ্যাপ লক / সিকিউরিটি' : 'App Lock / Security'}</span>
+                  <span class="row-hint">${lockEnabled ? (langBn ? 'সিকিউরিটি চালু আছে' : 'Security is ON') : (langBn ? 'সিকিউরিটি বন্ধ আছে' : 'Security is OFF')}</span>
+                </div>
               </div>
               <div class="pill-switch">
-                <span class="${!lockEnabled ? 'on' : ''}">বন্ধ</span>
-                <span class="${lockEnabled ? 'on' : ''}">চালু</span>
+                <span class="pill-opt ${!lockEnabled ? 'on' : ''}">বন্ধ</span>
+                <span class="pill-opt ${lockEnabled ? 'on' : ''}">চালু</span>
               </div>
             </div>
-            <div class="menu-row" onclick="openModal('qr')">
+            <div role="button" tabindex="0" class="menu-row" onclick="openModal('qr')">
               <div class="menu-row-left">
                 <div class="row-ico-box">QR</div>
-                <div><span class="row-label">আমার QR কোড</span><span class="row-hint">বন্ধুদের সাথে শেয়ার করুন</span></div>
+                <div>
+                  <span class="row-label">${langBn ? 'আমার QR কোড' : 'My QR Code'}</span>
+                  <span class="row-hint">${langBn ? 'বন্ধুদের সাথে শেয়ার করুন' : 'Share with friends'}</span>
+                </div>
               </div>
               <span class="chev">›</span>
             </div>
           </div>
 
-          <div class="group-title">আরও তথ্য</div>
+          <div class="group-title">${langBn ? 'আরও তথ্য' : 'More Info'}</div>
           <div class="section-card">
-            <div class="menu-row" onclick="openModal('info','প্রাইভেসি পলিসি','ব্যবহারকারীর তথ্য ও গোপনীয়তা নীতি সার্ভার যুক্ত হলে বিস্তারিত দেখা যাবে।')">
+            <div role="button" tabindex="0" class="menu-row" onclick="openModal('info','প্রাইভেসি পলিসি','ব্যবহারকারীর তথ্য ও গোপনীয়তা নীতি সার্ভার যুক্ত হলে বিস্তারিত দেখা যাবে।')">
               <div class="menu-row-left">
                 <div class="row-ico-box">🛡</div>
                 <div><span class="row-label">প্রাইভেসি পলিসি</span></div>
               </div>
               <span class="chev">›</span>
             </div>
-            <div class="menu-row" onclick="openModal('info','সাধারণ জিজ্ঞাসা','Let\'s Chat ব্যবহারের নিয়ম ও সাধারণ প্রশ্নোত্তর ধাপে ধাপে যুক্ত হবে।')">
+            <div role="button" tabindex="0" class="menu-row" onclick="openModal('info','সাধারণ জিজ্ঞাসা','Let\'s Chat ব্যবহারের নিয়ম ও সাধারণ প্রশ্নোত্তর ধাপে ধাপে যুক্ত হবে।')">
               <div class="menu-row-left">
                 <div class="row-ico-box">?</div>
                 <div><span class="row-label">সাধারণ জিজ্ঞাসা</span></div>
               </div>
               <span class="chev">›</span>
             </div>
-            <div class="menu-row" onclick="openModal('info','অ্যাবাউট','Let\'s Chat ওয়েব প্রোটোটাইপ — পরিচ্ছন্ন চ্যাট ও ফ্রেন্ড কানেক্ট অভিজ্ঞতা।')">
+            <div role="button" tabindex="0" class="menu-row" onclick="openModal('info','অ্যাবাউট','Let\'s Chat ওয়েব প্রোটোটাইপ — পরিচ্ছন্ন চ্যাট ও ফ্রেন্ড কানেক্ট অভিজ্ঞতা।')">
               <div class="menu-row-left">
                 <div class="row-ico-box">i</div>
                 <div><span class="row-label">অ্যাবাউট</span></div>
               </div>
               <span class="chev">›</span>
             </div>
-            <div class="menu-row" onclick="openModal('info','ওয়েবসাইট','প্রজেক্ট লাইভ পেজ GitHub Pages-এ হোস্ট করা আছে।')">
+            <div role="button" tabindex="0" class="menu-row" onclick="openModal('info','ওয়েবসাইট','প্রজেক্ট লাইভ পেজ GitHub Pages-এ হোস্ট করা আছে।')">
               <div class="menu-row-left">
                 <div class="row-ico-box">🌐</div>
                 <div><span class="row-label">ওয়েবসাইট</span></div>
               </div>
               <span class="chev">›</span>
             </div>
-            <div class="menu-row" onclick="openModal('info','সাইন আউট','অ্যাকাউন্ট লগইন ও সাইন আউট সিস্টেম সার্ভার যুক্ত হলে চালু হবে।')">
+            <div role="button" tabindex="0" class="menu-row" onclick="openModal('info','সাইন আউট','অ্যাকাউন্ট লগইন ও সাইন আউট সিস্টেম সার্ভার যুক্ত হলে চালু হবে।')">
               <div class="menu-row-left">
                 <div class="row-ico-box">↪</div>
                 <div><span class="row-label">সাইন আউট</span></div>
@@ -1158,11 +1173,13 @@
 
     function toggleLang(){
       langBn = !langBn;
+      settingToast = langBn ? "ভাষা বাংলায় সেট করা হয়েছে।" : "Language switched to ENG.";
       render();
     }
 
     function toggleLock(){
       lockEnabled = !lockEnabled;
+      settingToast = lockEnabled ? "অ্যাপ লক / সিকিউরিটি চালু করা হয়েছে।" : "অ্যাপ লক / সিকিউরিটি বন্ধ করা হয়েছে।";
       render();
     }
 
