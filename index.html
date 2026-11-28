@@ -9,112 +9,204 @@
     body{
       margin:0 auto;
       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
-      background:#eef2f6;
-      color:#1f2937;
+      background:#0b0f17;
+      color:#f3f4f6;
       max-width:460px;
       min-height:100vh;
     }
     .app-shell{
-      background:#f8fafc;
+      background:#111827;
       min-height:100vh;
-      box-shadow:0 8px 30px rgba(15,23,42,0.06);
       padding-bottom:84px;
     }
     header{
-      background:#ffffff;
+      background:linear-gradient(180deg,#1f2937 0%,#111827 100%);
       padding:14px 16px 12px;
       position:sticky;
       top:0;
       z-index:10;
-      border-bottom:1px solid #e5e7eb;
+      border-bottom:1px solid #1f2937;
     }
-    .brand-row{
+    .top-bar{
       display:flex;
       align-items:center;
       justify-content:space-between;
+      gap:10px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .brand-logo{
+      width:28px;
+      height:28px;
+      border-radius:9px;
+      background:rgba(16,185,129,0.16);
+      border:1px solid rgba(16,185,129,0.35);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#34d399;
     }
     header h2{
       margin:0;
-      font-size:19px;
+      font-size:17px;
       font-weight:700;
-      color:#059669;
+      letter-spacing:0.2px;
+      color:#f9fafb;
+    }
+    .icon-actions{
       display:flex;
       align-items:center;
-      gap:7px;
+      gap:6px;
     }
-    .brand-badge{
-      font-size:11px;
-      font-weight:600;
-      color:#059669;
-      background:#ecfdf5;
-      padding:3px 8px;
-      border-radius:999px;
+    .icon-btn{
+      width:34px;
+      height:34px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,0.08);
+      background:rgba(255,255,255,0.04);
+      color:#e5e7eb;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+    }
+    .icon-btn:active{
+      background:rgba(16,185,129,0.18);
+      border-color:rgba(16,185,129,0.4);
+    }
+    .svg-ico{
+      width:17px;
+      height:17px;
+      stroke:currentColor;
+      fill:none;
+      stroke-width:1.9;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+    }
+    .nav-ico{
+      width:18px;
+      height:18px;
+      stroke:currentColor;
+      fill:none;
+      stroke-width:1.9;
+      stroke-linecap:round;
+      stroke-linejoin:round;
+      display:block;
+      margin:0 auto 3px;
+    }
+    .search-box{
+      position:relative;
+      margin-top:11px;
+    }
+    .search-ico{
+      position:absolute;
+      left:12px;
+      top:50%;
+      transform:translateY(-50%);
+      width:15px;
+      height:15px;
+      stroke:#9ca3af;
+      fill:none;
+      stroke-width:2;
+      pointer-events:none;
     }
     .search{
-      margin-top:11px;
       width:100%;
-      padding:9px 14px;
-      border:1px solid #e5e7eb;
-      border-radius:18px;
-      background:#f1f5f9;
-      font-size:13.5px;
-      color:#1f2937;
+      padding:9px 12px 9px 35px;
+      border:1px solid #263042;
+      border-radius:12px;
+      background:#0b111d;
+      font-size:13px;
+      color:#f9fafb;
       outline:none;
     }
+    .search::placeholder{
+      color:#6b7280;
+    }
     .search:focus{
-      background:#ffffff;
       border-color:#10b981;
     }
     .tabs{
       display:flex;
-      background:#ffffff;
+      background:#111827;
       padding:8px 12px;
       gap:6px;
-      border-bottom:1px solid #e5e7eb;
+      border-bottom:1px solid #1f2937;
     }
     .tabs button{
       flex:1;
-      border:0;
+      border:1px solid transparent;
       padding:7px 8px;
-      border-radius:12px;
-      background:#f1f5f9;
-      color:#475569;
-      font-size:12.5px;
+      border-radius:10px;
+      background:#182234;
+      color:#9ca3af;
+      font-size:12px;
       font-weight:600;
       cursor:pointer;
     }
     .tabs button.active{
-      background:#059669;
-      color:#ffffff;
+      background:rgba(16,185,129,0.16);
+      border-color:rgba(16,185,129,0.4);
+      color:#34d399;
     }
     #content{
-      padding:8px 10px;
+      padding:10px 12px;
+    }
+    .quick-strip{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:8px;
+      margin-bottom:10px;
+    }
+    .quick-card{
+      background:#182234;
+      border:1px solid #243047;
+      border-radius:12px;
+      padding:9px 8px;
+      text-align:center;
+      color:#e5e7eb;
+      font-size:11.5px;
+      font-weight:600;
+      cursor:pointer;
+    }
+    .quick-card span{
+      display:block;
+      font-size:10.5px;
+      color:#9ca3af;
+      font-weight:400;
+      margin-top:2px;
     }
     .item{
       display:flex;
       align-items:center;
       padding:10px 12px;
-      background:#ffffff;
+      background:#182234;
       border-radius:14px;
-      margin-bottom:7px;
+      margin-bottom:8px;
       gap:11px;
-      border:1px solid #f1f5f9;
-      box-shadow:0 2px 6px rgba(15,23,42,0.03);
+      border:1px solid #233046;
       cursor:pointer;
     }
     .item:active{
       transform:scale(0.99);
+      border-color:#10b981;
     }
     .avatar{
-      width:40px;
-      height:40px;
+      width:38px;
+      height:38px;
       border-radius:50%;
-      background:linear-gradient(135deg,#d1fae5,#a7f3d0);
+      background:linear-gradient(135deg,#065f46,#059669);
+      color:#ecfdf5;
       display:flex;
       align-items:center;
       justify-content:center;
-      font-size:16px;
+      font-size:13px;
+      font-weight:700;
       flex-shrink:0;
+      letter-spacing:0.4px;
     }
     .info{
       flex:1;
@@ -122,18 +214,25 @@
     }
     .info b{
       display:block;
-      font-size:14px;
+      font-size:13.5px;
       font-weight:600;
-      color:#111827;
+      color:#f9fafb;
       margin-bottom:2px;
     }
     .info small{
       display:block;
-      font-size:12.5px;
-      color:#64748b;
+      font-size:12px;
+      color:#9ca3af;
       white-space:nowrap;
       overflow:hidden;
       text-overflow:ellipsis;
+    }
+    .badge-dot{
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      background:#10b981;
+      flex-shrink:0;
     }
     nav{
       position:fixed;
@@ -142,9 +241,9 @@
       right:0;
       max-width:460px;
       margin:auto;
-      background:#ffffff;
+      background:#0f172a;
       display:flex;
-      border-top:1px solid #e5e7eb;
+      border-top:1px solid #1e293b;
       padding:4px 0;
       z-index:10;
     }
@@ -153,66 +252,118 @@
       border:0;
       background:transparent;
       padding:6px 2px;
-      color:#64748b;
+      color:#9ca3af;
       font-size:11px;
       font-weight:500;
       cursor:pointer;
     }
     nav button.active{
-      color:#059669;
+      color:#34d399;
       font-weight:700;
-    }
-    nav span{
-      display:block;
-      font-size:17px;
-      line-height:1.1;
-      margin-bottom:3px;
     }
     .fab{
       position:fixed;
       bottom:74px;
       right:max(16px,calc((100vw - 460px)/2 + 16px));
-      background:#059669;
-      color:#ffffff;
+      background:#10b981;
+      color:#06281e;
       border:0;
       border-radius:50%;
-      width:46px;
-      height:46px;
+      width:44px;
+      height:44px;
       font-size:22px;
-      line-height:1;
+      font-weight:700;
       display:flex;
       align-items:center;
       justify-content:center;
-      box-shadow:0 6px 16px rgba(5,150,105,0.28);
+      box-shadow:0 6px 18px rgba(16,185,129,0.3);
       cursor:pointer;
       z-index:9;
     }
     .empty{
       text-align:center;
-      padding:44px 18px;
-      margin-top:8px;
-      background:#ffffff;
-      border-radius:16px;
-      color:#64748b;
-      border:1px solid #f1f5f9;
+      padding:36px 18px;
+      background:#182234;
+      border-radius:14px;
+      color:#9ca3af;
+      border:1px solid #233046;
     }
     .empty h3{
       margin:0 0 6px;
-      font-size:16px;
-      color:#1e293b;
+      font-size:15px;
+      color:#f9fafb;
     }
     .empty p{
       margin:0 0 12px;
-      font-size:13px;
+      font-size:12.5px;
     }
     .action-btn{
       border:0;
-      background:#059669;
-      color:#ffffff;
+      background:#10b981;
+      color:#06281e;
       padding:8px 14px;
       border-radius:10px;
+      font-size:12px;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .modal-backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.65);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+      z-index:30;
+    }
+    .modal-backdrop.open{
+      display:flex;
+    }
+    .modal-card{
+      width:100%;
+      max-width:360px;
+      background:#182234;
+      border:1px solid #2b3a55;
+      border-radius:16px;
+      padding:16px;
+      color:#f9fafb;
+    }
+    .modal-card h3{
+      margin:0 0 6px;
+      font-size:15px;
+    }
+    .modal-card p{
+      margin:0 0 14px;
       font-size:12.5px;
-      font-weight:600;
+      color:#9ca3af;
+      line-height:1.5;
+    }
+    .modal-list{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      margin-bottom:14px;
+    }
+    .modal-option{
+      width:100%;
+      text-align:left;
+      background:#111827;
+      border:1px solid #263248;
+      color:#e5e7eb;
+      padding:10px 12px;
+      border-radius:10px;
+      font-size:12.5px;
+      cursor:pointer;
+    }
+    .close-btn{
+      width:100%;
+      border:1px solid #334155;
+      background:transparent;
+      color:#cbd5e1;
+      padding:8px;
+      border-radius:10px;
+      font-size:12.5px;
       cursor:pointer;
     }
   </style>
@@ -220,11 +371,44 @@
 <body>
   <div class="app-shell">
     <header>
-      <div class="brand-row">
-        <h2><span>💬</span> Let's Chat</h2>
-        <span class="brand-badge">v1 UI</span>
+      <div class="top-bar">
+        <div class="brand">
+          <div class="brand-logo">
+            <svg class="svg-ico" viewBox="0 0 24 24">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+          </div>
+          <h2>Let's Chat</h2>
+        </div>
+
+        <div class="icon-actions">
+          <button class="icon-btn" title="Scan QR" onclick="openModal('scan')">
+            <svg class="svg-ico" viewBox="0 0 24 24">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+              <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+              <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </button>
+          <button class="icon-btn" title="More Menu" onclick="openModal('menu')">
+            <svg class="svg-ico" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+          </button>
+        </div>
       </div>
-      <input id="search" class="search" placeholder="বন্ধু বা মেসেজ খুঁজুন">
+
+      <div class="search-box">
+        <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input id="search" class="search" placeholder="বন্ধু বা মেসেজ খুঁজুন">
+      </div>
     </header>
 
     <div class="tabs">
@@ -238,19 +422,53 @@
     <button class="fab" onclick="addFriend()">+</button>
 
     <nav>
-      <button class="active" onclick="showTab('chats',this)"><span>💬</span>Chats</button>
-      <button onclick="showTab('friends',this)"><span>👥</span>Friends</button>
-      <button onclick="showTab('discover',this)"><span>🌐</span>Discover</button>
-      <button onclick="showTab('profile',this)"><span>👤</span>Me</button>
+      <button class="active" onclick="showTab('chats',this)">
+        <svg class="nav-ico" viewBox="0 0 24 24">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+        </svg>
+        Chats
+      </button>
+      <button onclick="showTab('friends',this)">
+        <svg class="nav-ico" viewBox="0 0 24 24">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        Friends
+      </button>
+      <button onclick="showTab('discover',this)">
+        <svg class="nav-ico" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+        </svg>
+        Discover
+      </button>
+      <button onclick="showTab('profile',this)">
+        <svg class="nav-ico" viewBox="0 0 24 24">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        Me
+      </button>
     </nav>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop" onclick="closeModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 id="modalTitle"></h3>
+      <p id="modalDesc"></p>
+      <div id="modalBody" class="modal-list"></div>
+      <button class="close-btn" onclick="closeModal()">বন্ধ করুন</button>
+    </div>
   </div>
 
   <script>
     const demo = [
-      {name:"Rahim",msg:"Hello! কেমন আছো?",emoji:"🙂"},
-      {name:"Karim",msg:"একটি মেসেজ পাঠাও",emoji:"😎"},
-      {name:"Sadia",msg:"Hi 👋",emoji:"🌸"},
-      {name:"Tanvir",msg:"আসসালামু আলাইকুম",emoji:"😊"}
+      {name:"Rahim",short:"RH",msg:"Hello! কেমন আছো?",unread:true},
+      {name:"Karim",short:"KR",msg:"একটি মেসেজ পাঠাও",unread:false},
+      {name:"Sadia",short:"SD",msg:"Hi 👋",unread:true},
+      {name:"Tanvir",short:"TV",msg:"আসসালামু আলাইকুম",unread:false}
     ];
 
     let tab = "chats";
@@ -268,17 +486,60 @@
       const q = document.getElementById("search").value.toLowerCase();
 
       if(tab === "chats"){
-        c.innerHTML = demo
+        const strip = `
+          <div class="quick-strip">
+            <div class="quick-card" onclick="openModal('scan')">QR Scan<span>বন্ধু খুঁজুন</span></div>
+            <div class="quick-card" onclick="addFriend()">Add Friend<span>ইউজারনেমে যুক্ত</span></div>
+            <div class="quick-card" onclick="openModal('menu')">Menu<span>অন্যান্য অপশন</span></div>
+          </div>
+        `;
+        const list = demo
           .filter(x => x.name.toLowerCase().includes(q) || x.msg.toLowerCase().includes(q))
-          .map(x => `<div class="item" onclick="openChat('${x.name}')"><div class="avatar">${x.emoji}</div><div class="info"><b>${x.name}</b><small>${x.msg}</small></div></div>`)
+          .map(x => `
+            <div class="item" onclick="openChat('${x.name}')">
+              <div class="avatar">${x.short}</div>
+              <div class="info">
+                <b>${x.name}</b>
+                <small>${x.msg}</small>
+              </div>
+              ${x.unread ? '<span class="badge-dot"></span>' : ''}
+            </div>
+          `)
           .join("") || '<div class="empty">কোনো চ্যাট পাওয়া যায়নি</div>';
+        c.innerHTML = strip + list;
       } else if(tab === "friends"){
-        c.innerHTML = '<div class="empty"><h3>👥 Friends</h3><p>এখানে তোমার বন্ধুদের তালিকা থাকবে</p><button class="action-btn" onclick="addFriend()">বন্ধু যোগ করুন +</button></div>';
+        c.innerHTML = '<div class="empty"><h3>Friends</h3><p>এখানে তোমার বন্ধুদের তালিকা থাকবে</p><button class="action-btn" onclick="addFriend()">বন্ধু যোগ করুন +</button></div>';
       } else if(tab === "discover"){
-        c.innerHTML = '<div class="empty"><h3>🌐 Discover</h3><p>Discover-এর নতুন সুবিধা পরে যোগ হবে।</p></div>';
+        c.innerHTML = '<div class="empty"><h3>Discover</h3><p>Discover-এর নতুন সুবিধা পরে যোগ হবে।</p></div>';
       } else {
-        c.innerHTML = '<div class="empty"><h3>👤 My Profile</h3><p>Let\'s Chat</p><p>প্রোফাইল সেটিং পরে যোগ হবে</p></div>';
+        c.innerHTML = '<div class="empty"><h3>My Profile</h3><p>Let\'s Chat</p><p>প্রোফাইল সেটিং পরে যোগ হবে</p></div>';
       }
+    }
+
+    function openModal(type){
+      const backdrop = document.getElementById("modalBackdrop");
+      const title = document.getElementById("modalTitle");
+      const desc = document.getElementById("modalDesc");
+      const body = document.getElementById("modalBody");
+
+      if(type === "scan"){
+        title.textContent = "QR Scan";
+        desc.textContent = "বন্ধুর QR কোড স্ক্যান করে দ্রুত চ্যাট বা ফ্রেন্ড রিকোয়েস্ট পাঠানোর অপশন সার্ভার যুক্ত হলে সচল হবে।";
+        body.innerHTML = '<button class="modal-option" onclick="addFriend()">ইউজারনেম দিয়ে বন্ধু খুঁজুন</button>';
+      } else {
+        title.textContent = "More Menu & Options";
+        desc.textContent = "অন্যান্য অপশনগুলো ধাপে ধাপে যুক্ত করা হচ্ছে:";
+        body.innerHTML = `
+          <button class="modal-option" onclick="showTab('friends');closeModal()">বন্ধুর তালিকা (Friends)</button>
+          <button class="modal-option" onclick="showTab('discover');closeModal()">ডিসকভার (Discover)</button>
+          <button class="modal-option" onclick="showTab('profile');closeModal()">প্রোফাইল (Me)</button>
+        `;
+      }
+      backdrop.classList.add("open");
+    }
+
+    function closeModal(){
+      document.getElementById("modalBackdrop").classList.remove("open");
     }
 
     function addFriend(){
