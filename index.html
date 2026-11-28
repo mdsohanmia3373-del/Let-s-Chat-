@@ -44,7 +44,7 @@
       border-right: 1px solid var(--border);
     }
 
-    /* Auth Modal / Screen */
+    /* Auth Screen */
     .auth-screen {
       flex: 1;
       display: flex;
@@ -306,6 +306,18 @@
       flex-shrink: 0;
     }
 
+    .vnum-badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
     .list-row {
       padding: 13px 14px;
       display: flex;
@@ -374,7 +386,6 @@
       font-weight: 700;
     }
 
-    /* Floating + Button */
     .fab-plus {
       position: fixed;
       bottom: 88px;
@@ -392,7 +403,6 @@
       z-index: 15;
     }
 
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -437,7 +447,6 @@
       cursor: pointer;
     }
 
-    /* Chat Drawer / Modal */
     .chat-modal {
       position: fixed;
       inset: 0;
@@ -566,7 +575,7 @@
         </div>
         <div class="header-actions">
           <button id="btnQuickAdd" class="icon-btn" title="নতুন বন্ধু">+👤</button>
-          <button id="btnGridMenu" class="icon-btn" title="QR ও অপশন">⊞</button>
+          <button id="btnGridMenu" class="icon-btn" title="ভার্চুয়াল নম্বর ও QR">⊞</button>
         </div>
       </div>
 
@@ -648,7 +657,8 @@
       query,
       orderBy,
       onSnapshot,
-      serverTimestamp
+      serverTimestamp,
+      runTransaction
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -721,6 +731,17 @@
       return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
     }
 
+    async function getNextVirtualNumber() {
+      const counterRef = doc(db, "counters", "users");
+      return await runTransaction(db, async (transaction) => {
+        const counterSnap = await transaction.get(counterRef);
+        const currentLast = counterSnap.exists() ? (counterSnap.data().lastNumber || 0) : 0;
+        const nextNum = currentLast + 1;
+        transaction.set(counterRef, { lastNumber: nextNum }, { merge: true });
+        return nextNum;
+      });
+    }
+
     function roomId(a, b) {
       return [a, b].sort().join("_");
     }
@@ -778,9 +799,13 @@
             authError.textContent = "এই নম্বরে আগেই অ্যাকাউন্ট আছে। লগইন করুন।";
             return;
           }
+
+          const virtualNumber = await getNextVirtualNumber();
           const userObj = {
             name,
-            chatId: "letchat_" + phone.slice(-6),
+            virtualNumber,
+            virtualCode: "VN-" + virtualNumber,
+            chatId: "letchat_" + virtualNumber,
             phone,
             pinHash,
             friends: [],
@@ -828,7 +853,7 @@
       for (const p of list) {
         const s = await getDoc(doc(db, "users", p));
         if (s.exists()) arr.push(s.data());
-        else arr.push({ name: p, phone: p, chatId: p });
+        else arr.push({ name: p, phone: p, chatId: p, virtualNumber: "-" });
       }
       friendsCache = arr;
     }
@@ -892,19 +917,25 @@
     document.getElementById("fabPlus").addEventListener("click", openAddFriendDialog);
     document.getElementById("btnQuickAdd").addEventListener("click", openAddFriendDialog);
     document.getElementById("btnGridMenu").addEventListener("click", () => {
-      showInfo("আমার QR কোড ও ID", `নাম: <b>${esc(me.name)}</b><br>ID: <b>${esc(me.chatId || me.phone)}</b><br>ফোন: <b>${esc(me.phone)}</b>`);
+      showInfo(
+        "আমার ভার্চুয়াল নম্বর ও QR কোড",
+        `নাম: <b>${esc(me.name)}</b><br>ভার্চুয়াল নম্বর: <b>#${esc(me.virtualNumber ?? "-")}</b><br>ID: <b>${esc(me.chatId || me.phone)}</b><br>ফোন: <b>${esc(me.phone)}</b>`
+      );
     });
     document.getElementById("navScan").addEventListener("click", () => {
-      showInfo("QR স্ক্যানার", "ক্যামেরা বা ফোন নম্বর দিয়ে বন্ধু যুক্ত করতে '+' বাটনে চাপুন।");
+      showInfo("QR স্ক্যানার", "ফোন নম্বর দিয়ে বন্ধু যুক্ত করতে '+' বাটনে চাপুন।");
     });
 
     function renderActiveTab() {
       if (!me) return;
       const q = globalSearch.value.trim().toLowerCase();
+      const myVNum = me.virtualNumber ?? "-";
 
       if (currentTab === "chats") {
         const list = friendsCache.filter((f) =>
-          (f.name || "").toLowerCase().includes(q) || (f.phone || "").toLowerCase().includes(q)
+          (f.name || "").toLowerCase().includes(q) ||
+          (f.phone || "").toLowerCase().includes(q) ||
+          String(f.virtualNumber || "").toLowerCase().includes(q)
         );
         contentArea.innerHTML = `
           <div class="section-title">চ্যাটসমূহ (${list.length})</div>
@@ -918,7 +949,7 @@
                     <div class="row-left">
                       <div class="avatar-circle" style="width:40px;height:40px;font-size:14px;">${initials(f.name)}</div>
                       <div>
-                        <div class="row-title">${esc(f.name)}</div>
+                        <div class="row-title">${esc(f.name)} <span class="vnum-badge">#${esc(f.virtualNumber ?? "-")}</span></div>
                         <div class="row-sub">${esc(f.phone)} • ট্যাপ করে চ্যাট করুন</div>
                       </div>
                     </div>
@@ -942,7 +973,9 @@
 
       if (currentTab === "friends") {
         const list = friendsCache.filter((f) =>
-          (f.name || "").toLowerCase().includes(q) || (f.phone || "").toLowerCase().includes(q)
+          (f.name || "").toLowerCase().includes(q) ||
+          (f.phone || "").toLowerCase().includes(q) ||
+          String(f.virtualNumber || "").toLowerCase().includes(q)
         );
         contentArea.innerHTML = `
           <div class="section-title">বন্ধু তালিকা (${list.length})</div>
@@ -956,7 +989,7 @@
                     <div class="row-left">
                       <div class="avatar-circle" style="width:40px;height:40px;font-size:14px;">${initials(f.name)}</div>
                       <div>
-                        <div class="row-title">${esc(f.name)}</div>
+                        <div class="row-title">${esc(f.name)} <span class="vnum-badge">#${esc(f.virtualNumber ?? "-")}</span></div>
                         <div class="row-sub">${esc(f.phone)}</div>
                       </div>
                     </div>
@@ -994,10 +1027,10 @@
             </div>
             <div class="list-row" id="discQr">
               <div class="row-left">
-                <div class="row-badge">QR</div>
+                <div class="row-badge">#${esc(myVNum)}</div>
                 <div>
-                  <div class="row-title">আমার QR কোড</div>
-                  <div class="row-sub">বন্ধুদের সাথে শেয়ার করুন</div>
+                  <div class="row-title">আমার ভার্চুয়াল নম্বর ও QR কোড</div>
+                  <div class="row-sub">অ্যাকাউন্ট সিরিয়াল নম্বর: #${esc(myVNum)}</div>
                 </div>
               </div>
               <span>›</span>
@@ -1006,18 +1039,20 @@
         `;
         document.getElementById("discAddFriend").addEventListener("click", openAddFriendDialog);
         document.getElementById("discQr").addEventListener("click", () => {
-          showInfo("আমার QR কোড", `নাম: <b>${esc(me.name)}</b><br>ID: <b>${esc(me.chatId || me.phone)}</b><br>ফোন: <b>${esc(me.phone)}</b>`);
+          showInfo(
+            "আমার ভার্চুয়াল নম্বর ও QR কোড",
+            `নাম: <b>${esc(me.name)}</b><br>ভার্চুয়াল নম্বর: <b>#${esc(myVNum)}</b><br>ID: <b>${esc(me.chatId || me.phone)}</b><br>ফোন: <b>${esc(me.phone)}</b>`
+          );
         });
         return;
       }
 
-      // Default: "me" tab (matching screenshot structure)
       contentArea.innerHTML = `
         <div class="card profile-card">
           <div class="profile-meta">
             <div class="avatar-circle">${initials(me.name)}</div>
             <div>
-              <div style="font-weight:700;font-size:15px;">${esc(me.name)}</div>
+              <div style="font-weight:700;font-size:15px;">${esc(me.name)} <span class="vnum-badge">ভার্চুয়াল #${esc(myVNum)}</span></div>
               <div style="font-size:12px;color:var(--text-muted);">ID: ${esc(me.chatId || me.phone)} • ${esc(me.phone)}</div>
             </div>
           </div>
@@ -1058,7 +1093,7 @@
             <div class="row-left">
               <div class="row-badge">QR</div>
               <div>
-                <div class="row-title">আমার QR কোড</div>
+                <div class="row-title">আমার QR কোড (#${esc(myVNum)})</div>
                 <div class="row-sub">বন্ধুদের সাথে শেয়ার করুন</div>
               </div>
             </div>
@@ -1135,14 +1170,17 @@
       });
 
       document.getElementById("rowQr").addEventListener("click", () => {
-        showInfo("আমার QR কোড", `নাম: <b>${esc(me.name)}</b><br>ID: <b>${esc(me.chatId || me.phone)}</b><br>ফোন: <b>${esc(me.phone)}</b>`);
+        showInfo(
+          "আমার ভার্চুয়াল নম্বর ও QR কোড",
+          `নাম: <b>${esc(me.name)}</b><br>ভার্চুয়াল নম্বর: <b>#${esc(myVNum)}</b><br>ID: <b>${esc(me.chatId || me.phone)}</b><br>ফোন: <b>${esc(me.phone)}</b>`
+        );
       });
 
       contentArea.querySelectorAll(".list-row[data-info]").forEach((row) => {
         row.addEventListener("click", () => {
           const k = row.dataset.info;
           if (k === "privacy") showInfo("প্রাইভেসি পলিসি", "আপনার অ্যাকাউন্ট ও চ্যাট ডাটা Firebase Firestore-এ সংরক্ষিত থাকে।");
-          if (k === "faq") showInfo("সাধারণ জিজ্ঞাসা", "+880 ফোন নম্বর ও পিন দিয়ে লগইন করে '+' বাটন থেকে বন্ধু যুক্ত করে চ্যাট করতে পারবেন।");
+          if (k === "faq") showInfo("সাধারণ জিজ্ঞাসা", "+880 ফোন নম্বর ও পিন দিয়ে রেজিস্ট্রেশন করলে ক্রমিক ভার্চুয়াল নম্বর (#1, #2...) দেওয়া হয়।");
           if (k === "about") showInfo("অ্যাবাউট Let's Chat", "Let's Chat — রিয়েল-টাইম মেসেজিং অ্যাপ্লিকেশন।");
           if (k === "website") showInfo("ওয়েবসাইট", "https://mdsohanmia3373-del.github.io/");
         });
@@ -1160,7 +1198,8 @@
 
     function openChatWith(friend) {
       activeChatFriend = friend;
-      modalFriendName.textContent = friend.name;
+      const fVNum = friend.virtualNumber ?? "-";
+      modalFriendName.textContent = `${friend.name} (#${fVNum})`;
       modalFriendPhone.textContent = friend.phone;
       chatModal.style.display = "flex";
       chatTextInput.focus();
@@ -1202,7 +1241,7 @@
     });
 
     function esc(s) {
-      return String(s || "")
+      return String(s ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
