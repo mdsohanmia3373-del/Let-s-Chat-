@@ -301,7 +301,7 @@
       align-items:center;
       justify-content:center;
       padding:16px;
-      z-index:30;
+      z-index:50;
     }
     .modal-backdrop.open{
       display:flex;
@@ -324,6 +324,25 @@
       font-size:12.5px;
       color:#9ca3af;
       line-height:1.5;
+    }
+    .qr-box{
+      background:#0b111d;
+      border:1px dashed #10b981;
+      border-radius:12px;
+      padding:14px;
+      text-align:center;
+      margin-bottom:12px;
+    }
+    .qr-box b{
+      display:block;
+      font-size:13px;
+      color:#34d399;
+      margin-bottom:4px;
+    }
+    .qr-box small{
+      display:block;
+      font-size:11.5px;
+      color:#9ca3af;
     }
     .modal-list{
       display:flex;
@@ -352,7 +371,7 @@
       font-size:12.5px;
       cursor:pointer;
     }
-    .search-screen{
+    .sub-screen{
       position:fixed;
       inset:0;
       max-width:460px;
@@ -362,16 +381,22 @@
       flex-direction:column;
       z-index:40;
     }
-    .search-screen.open{
+    .sub-screen.open{
       display:flex;
     }
-    .search-top{
+    .sub-top{
       background:#182234;
       padding:12px 14px;
       display:flex;
       align-items:center;
+      justify-content:space-between;
       gap:10px;
       border-bottom:1px solid #243047;
+    }
+    .sub-top-left{
+      display:flex;
+      align-items:center;
+      gap:10px;
     }
     .back-btn{
       width:32px;
@@ -386,7 +411,7 @@
       cursor:pointer;
       flex-shrink:0;
     }
-    .search-top h3{
+    .sub-top h3{
       margin:0;
       font-size:15px;
       font-weight:600;
@@ -433,7 +458,7 @@
       padding:4px;
       flex-shrink:0;
     }
-    .search-body{
+    .sub-body{
       padding:14px;
       overflow-y:auto;
       flex:1;
@@ -459,9 +484,148 @@
       font-size:12px;
       cursor:pointer;
     }
-    .chip:active{
-      border-color:#10b981;
+    .mode-switch{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      background:#182234;
+      border:1px solid #243047;
+      border-radius:12px;
+      padding:4px;
+      gap:4px;
+      margin-bottom:12px;
+    }
+    .mode-switch button{
+      border:0;
+      background:transparent;
+      color:#9ca3af;
+      padding:8px;
+      border-radius:9px;
+      font-size:12.5px;
+      font-weight:600;
+      cursor:pointer;
+    }
+    .mode-switch button.active{
+      background:#24324a;
+      color:#f9fafb;
+    }
+    .phone-row{
+      display:flex;
+      align-items:center;
+      background:#182234;
+      border:1px solid #263248;
+      border-radius:12px;
+      overflow:hidden;
+      margin-bottom:12px;
+    }
+    .code-box{
+      padding:11px 12px;
+      background:#111827;
+      border-right:1px solid #263248;
+      font-size:13px;
+      font-weight:600;
       color:#34d399;
+      flex-shrink:0;
+    }
+    .phone-row input{
+      flex:1;
+      border:0;
+      background:transparent;
+      padding:11px 12px;
+      color:#f9fafb;
+      font-size:13.5px;
+      outline:none;
+    }
+    .primary-wide-btn{
+      width:100%;
+      border:0;
+      background:#10b981;
+      color:#06281e;
+      padding:11px 14px;
+      border-radius:12px;
+      font-size:13.5px;
+      font-weight:700;
+      cursor:pointer;
+      margin-bottom:12px;
+    }
+    .invite-card{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      background:#182234;
+      border:1px solid #243047;
+      border-radius:12px;
+      padding:11px 12px;
+      margin-bottom:14px;
+      color:#e5e7eb;
+      font-size:13px;
+      font-weight:600;
+      cursor:pointer;
+    }
+    .list-tabs{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      border-bottom:1px solid #243047;
+      margin-bottom:10px;
+    }
+    .list-tabs button{
+      border:0;
+      border-bottom:2px solid transparent;
+      background:transparent;
+      color:#9ca3af;
+      padding:10px 6px;
+      font-size:12.5px;
+      font-weight:600;
+      cursor:pointer;
+    }
+    .list-tabs button.active{
+      color:#34d399;
+      border-bottom-color:#10b981;
+    }
+    .contact-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:10px 0;
+      border-bottom:1px solid #182234;
+    }
+    .contact-left{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:0;
+    }
+    .contact-meta b{
+      display:block;
+      font-size:13px;
+      color:#f9fafb;
+    }
+    .contact-meta small{
+      display:block;
+      font-size:11.5px;
+      color:#9ca3af;
+    }
+    .add-pill{
+      border:1px solid #2b3a55;
+      background:#182234;
+      color:#f9fafb;
+      padding:6px 12px;
+      border-radius:999px;
+      font-size:11.5px;
+      font-weight:600;
+      cursor:pointer;
+      flex-shrink:0;
+    }
+    .add-pill.pending{
+      border-color:rgba(16,185,129,0.35);
+      background:rgba(16,185,129,0.12);
+      color:#34d399;
+    }
+    .status-note{
+      font-size:12px;
+      color:#34d399;
+      margin:0 0 10px;
+      min-height:16px;
     }
   </style>
 </head>
@@ -479,7 +643,7 @@
         </div>
 
         <div class="icon-actions">
-          <button class="icon-btn" title="Scan QR" onclick="openModal('scan')">
+          <button class="icon-btn" title="QR Code & Scan" onclick="openModal('qr')">
             <svg class="svg-ico" viewBox="0 0 24 24">
               <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
               <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
@@ -516,7 +680,7 @@
 
     <main id="content"></main>
 
-    <button class="fab" onclick="addFriend()">+</button>
+    <button class="fab" onclick="openAddFriends()">+</button>
 
     <nav>
       <button class="active" onclick="showTab('chats',this)">
@@ -551,15 +715,69 @@
     </nav>
   </div>
 
-  <div id="searchScreen" class="search-screen">
-    <div class="search-top">
-      <button class="back-btn" onclick="closeSearch()">
+  <!-- Add Friends Screen -->
+  <div id="addFriendsScreen" class="sub-screen">
+    <div class="sub-top">
+      <div class="sub-top-left">
+        <button class="back-btn" onclick="closeAddFriends()">
+          <svg class="svg-ico" viewBox="0 0 24 24">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+          </svg>
+        </button>
+        <h3>Add Friends</h3>
+      </div>
+      <button class="icon-btn" title="QR Code & Scan" onclick="openModal('qr')">
         <svg class="svg-ico" viewBox="0 0 24 24">
-          <line x1="19" y1="12" x2="5" y2="12"/>
-          <polyline points="12 19 5 12 12 5"/>
+          <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+          <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+          <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+          <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
         </svg>
       </button>
-      <h3>সার্চ করুন</h3>
+    </div>
+
+    <div class="sub-body">
+      <div class="mode-switch">
+        <button id="modePhoneBtn" class="active" onclick="setAddMode('phone')">Phone number</button>
+        <button id="modeIdBtn" onclick="setAddMode('id')">Chat ID / Username</button>
+      </div>
+
+      <div class="phone-row">
+        <div id="prefixBox" class="code-box">🇧🇩 +880</div>
+        <input id="addInputField" type="tel" placeholder="Phone">
+      </div>
+
+      <button class="primary-wide-btn" onclick="submitDirectAdd()">Add</button>
+      <div id="addStatusMsg" class="status-note"></div>
+
+      <div class="invite-card" onclick="openModal('invite')">
+        <span>Invite Friends</span>
+        <span>›</span>
+      </div>
+
+      <div class="list-tabs">
+        <button id="subTabNewBtn" class="active" onclick="setSubListTab('new')">New Contacts</button>
+        <button id="subTabRecBtn" onclick="setSubListTab('rec')">Recommend</button>
+      </div>
+
+      <div id="subContactList"></div>
+    </div>
+  </div>
+
+  <!-- Full Search Screen -->
+  <div id="searchScreen" class="sub-screen">
+    <div class="sub-top">
+      <div class="sub-top-left">
+        <button class="back-btn" onclick="closeSearch()">
+          <svg class="svg-ico" viewBox="0 0 24 24">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+          </svg>
+        </button>
+        <h3>সার্চ করুন</h3>
+      </div>
     </div>
 
     <div class="search-bar-wrap">
@@ -573,7 +791,7 @@
       <button class="cancel-link" onclick="closeSearch()">বাতিল করুন</button>
     </div>
 
-    <div class="search-body">
+    <div class="sub-body">
       <div class="suggest-title">সাজেশনস</div>
       <div class="chip-wrap">
         <button class="chip" onclick="pickSuggestion('Rahim')">Rahim</button>
@@ -586,7 +804,8 @@
     </div>
   </div>
 
-  <div id="modalBackdrop" class="modal-backdrop" onclick="closeModal(event)">
+  <!-- Modal -->
+  <div id="modalBackdrop" class="modal-backdrop" onclick="closeModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
       <h3 id="modalTitle"></h3>
       <p id="modalDesc"></p>
@@ -603,8 +822,21 @@
       {name:"Tanvir",short:"TV",msg:"আসসালামু আলাইকুম",unread:false}
     ];
 
+    const newContacts = [
+      {id:"c1",name:"Juthi Moni",short:"JM",sub:"Phone Contact: CCCC",pending:false},
+      {id:"c2",name:"Alamgir",short:"AL",sub:"Phone Contact: Alamgir Vai",pending:false},
+      {id:"c3",name:"মিথ্যা মায়া",short:"MM",sub:"Suggested contact",pending:true}
+    ];
+
+    const recommended = [
+      {id:"r1",name:"Nadia Islam",short:"NI",sub:"Mutual friends",pending:false},
+      {id:"r2",name:"Tariq Hasan",short:"TH",sub:"Nearby user",pending:false}
+    ];
+
     let tab = "chats";
     let filterQuery = "";
+    let addMode = "phone";
+    let subListTab = "new";
 
     function showTab(t, btn){
       tab = t;
@@ -621,8 +853,8 @@
       if(tab === "chats"){
         const strip = `
           <div class="quick-strip">
-            <div class="quick-card" onclick="openModal('scan')">QR Scan<span>বন্ধু খুঁজুন</span></div>
-            <div class="quick-card" onclick="addFriend()">Add Friend<span>ইউজারনেমে যুক্ত</span></div>
+            <div class="quick-card" onclick="openModal('qr')">QR Code<span>স্ক্যান ও আইডি</span></div>
+            <div class="quick-card" onclick="openAddFriends()">Add Friend<span>ফোন বা ID-তে</span></div>
             <div class="quick-card" onclick="openModal('menu')">Menu<span>অন্যান্য অপশন</span></div>
           </div>
         `;
@@ -641,12 +873,103 @@
           .join("") || '<div class="empty">কোনো চ্যাট পাওয়া যায়নি</div>';
         c.innerHTML = strip + list;
       } else if(tab === "friends"){
-        c.innerHTML = '<div class="empty"><h3>Friends</h3><p>এখানে তোমার বন্ধুদের তালিকা থাকবে</p><button class="action-btn" onclick="addFriend()">বন্ধু যোগ করুন +</button></div>';
+        c.innerHTML = `
+          <div class="empty">
+            <h3>Friends</h3>
+            <p>বন্ধু খুঁজতে বা রিকোয়েস্ট পাঠাতে Add Friends খুলুন</p>
+            <button class="action-btn" onclick="openAddFriends()">Add Friends +</button>
+          </div>
+        `;
       } else if(tab === "discover"){
         c.innerHTML = '<div class="empty"><h3>Discover</h3><p>Discover-এর নতুন সুবিধা পরে যোগ হবে।</p></div>';
       } else {
         c.innerHTML = '<div class="empty"><h3>My Profile</h3><p>Let\'s Chat</p><p>প্রোফাইল সেটিং পরে যোগ হবে</p></div>';
       }
+    }
+
+    function openAddFriends(){
+      document.getElementById("addStatusMsg").textContent = "";
+      document.getElementById("addFriendsScreen").classList.add("open");
+      renderSubContacts();
+    }
+
+    function closeAddFriends(){
+      document.getElementById("addFriendsScreen").classList.remove("open");
+    }
+
+    function setAddMode(mode){
+      addMode = mode;
+      const phoneBtn = document.getElementById("modePhoneBtn");
+      const idBtn = document.getElementById("modeIdBtn");
+      const prefix = document.getElementById("prefixBox");
+      const input = document.getElementById("addInputField");
+
+      if(mode === "phone"){
+        phoneBtn.classList.add("active");
+        idBtn.classList.remove("active");
+        prefix.style.display = "block";
+        input.type = "tel";
+        input.placeholder = "Phone";
+      } else {
+        idBtn.classList.add("active");
+        phoneBtn.classList.remove("active");
+        prefix.style.display = "none";
+        input.type = "text";
+        input.placeholder = "Enter Chat ID or Username";
+      }
+    }
+
+    function setSubListTab(which){
+      subListTab = which;
+      document.getElementById("subTabNewBtn").classList.toggle("active", which === "new");
+      document.getElementById("subTabRecBtn").classList.toggle("active", which === "rec");
+      renderSubContacts();
+    }
+
+    function renderSubContacts(){
+      const items = subListTab === "new" ? newContacts : recommended;
+      const box = document.getElementById("subContactList");
+      box.innerHTML = items.map((item, idx) => `
+        <div class="contact-row">
+          <div class="contact-left">
+            <div class="avatar">${item.short}</div>
+            <div class="contact-meta">
+              <b>${item.name}</b>
+              <small>${item.sub}</small>
+            </div>
+          </div>
+          <button class="add-pill ${item.pending ? 'pending' : ''}" onclick="toggleContactPending('${subListTab}', ${idx})">
+            ${item.pending ? '↗ Pending' : '+ Add'}
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function toggleContactPending(listName, idx){
+      const arr = listName === "new" ? newContacts : recommended;
+      arr[idx].pending = !arr[idx].pending;
+      renderSubContacts();
+    }
+
+    function submitDirectAdd(){
+      const input = document.getElementById("addInputField");
+      const status = document.getElementById("addStatusMsg");
+      const val = input.value.trim();
+      if(!val){
+        status.textContent = addMode === "phone" ? "অনুগ্রহ করে ফোন নম্বর লিখুন।" : "অনুগ্রহ করে ID বা Username লিখুন।";
+        return;
+      }
+      const label = addMode === "phone" ? `+880 ${val}` : val;
+      newContacts.unshift({
+        id: "custom-" + Date.now(),
+        name: label,
+        short: "ID",
+        sub: addMode === "phone" ? "Added by phone number" : "Added by Chat ID",
+        pending: true
+      });
+      input.value = "";
+      status.textContent = `${label} এর জন্য রিকোয়েস্ট Pending তালিকায় যুক্ত হয়েছে।`;
+      setSubListTab("new");
     }
 
     function openSearch(){
@@ -692,7 +1015,7 @@
           </div>
         `).join("");
       } else if("friends".includes(q) || "বন্ধু".includes(q)){
-        box.innerHTML = '<div class="item" onclick="closeSearch();showTab(\'friends\')"><div class="avatar">FR</div><div class="info"><b>Friends</b><small>বন্ধুদের তালিকা খুলুন</small></div></div>';
+        box.innerHTML = '<div class="item" onclick="closeSearch();openAddFriends()"><div class="avatar">AF</div><div class="info"><b>Add Friends</b><small>ফোন নম্বর বা ID দিয়ে বন্ধু খুঁজুন</small></div></div>';
       } else {
         box.innerHTML = '<div class="empty"><p style="margin:0">কোনো ফলাফল পাওয়া যায়নি।</p></div>';
       }
@@ -704,14 +1027,26 @@
       const desc = document.getElementById("modalDesc");
       const body = document.getElementById("modalBody");
 
-      if(type === "scan"){
-        title.textContent = "QR Scan";
-        desc.textContent = "বন্ধুর QR কোড স্ক্যান করে দ্রুত চ্যাট বা ফ্রেন্ড রিকোয়েস্ট পাঠানোর অপশন সার্ভার যুক্ত হলে সচল হবে।";
-        body.innerHTML = '<button class="modal-option" onclick="addFriend()">ইউজারনেম দিয়ে বন্ধু খুঁজুন</button>';
+      if(type === "qr"){
+        title.textContent = "QR Code & Scan";
+        desc.textContent = "আপনার QR প্রোফাইল এবং বন্ধু স্ক্যান করার সুবিধা:";
+        body.innerHTML = `
+          <div class="qr-box">
+            <b>LETCHAT-USER-QR</b>
+            <small>ক্যামেরা/সার্ভার যুক্ত হলে সরাসরি QR স্ক্যান ও শেয়ার চালু হবে</small>
+          </div>
+          <button class="modal-option" onclick="closeModal();openAddFriends()">ফোন বা ID দিয়ে বন্ধু খুঁজুন</button>
+        `;
+      } else if(type === "invite"){
+        title.textContent = "Invite Friends";
+        desc.textContent = "বন্ধুদের আমন্ত্রণ জানাতে নিচের অপশন ব্যবহার করুন:";
+        body.innerHTML = '<button class="modal-option" onclick="closeModal()">লিংক প্রস্তুত — সার্ভার যুক্ত হলে ইনভাইট চালু হবে</button>';
       } else {
         title.textContent = "More Menu & Options";
         desc.textContent = "অন্যান্য অপশনগুলো ধাপে ধাপে যুক্ত করা হচ্ছে:";
         body.innerHTML = `
+          <button class="modal-option" onclick="closeModal();openModal('qr')">QR Code & Scan</button>
+          <button class="modal-option" onclick="closeModal();openAddFriends()">Add Friends (+880 / ID)</button>
           <button class="modal-option" onclick="showTab('friends');closeModal()">বন্ধুর তালিকা (Friends)</button>
           <button class="modal-option" onclick="showTab('discover');closeModal()">ডিসকভার (Discover)</button>
           <button class="modal-option" onclick="showTab('profile');closeModal()">প্রোফাইল (Me)</button>
@@ -722,11 +1057,6 @@
 
     function closeModal(){
       document.getElementById("modalBackdrop").classList.remove("open");
-    }
-
-    function addFriend(){
-      let name = prompt("বন্ধুর Username লিখুন:");
-      if(name) alert("Friend request-এর ব্যবস্থা সার্ভার যুক্ত হলে চালু হবে।");
     }
 
     function openChat(name){
