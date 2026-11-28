@@ -6,16 +6,17 @@
   <title>Let's Chat</title>
   <style>
     :root {
-      --bg-main: #07090c;
-      --bg-card: #12161c;
-      --bg-elevated: #1c222b;
-      --border: #262e3a;
-      --text-main: #f3f4f6;
-      --text-muted: #9ca3af;
-      --accent: #10b981;
-      --accent-dark: #059669;
-      --msg-blue: #1877f2;
-      --danger: #ef4444;
+      --bg-main: #060608;
+      --bg-card: #120d10;
+      --bg-elevated: #1c1318;
+      --border: #331922;
+      --text-main: #f9fafb;
+      --text-muted: #a899a0;
+      --accent: #ef233c;
+      --accent-bright: #ff2a4b;
+      --accent-dark: #b91c1c;
+      --msg-red: #dc2626;
+      --danger: #f87171;
     }
 
     * {
@@ -37,7 +38,7 @@
       width: 100%;
       max-width: 480px;
       min-height: 100vh;
-      background: var(--bg-main);
+      background: radial-gradient(circle at top, #1d0910 0%, #060608 42%);
       display: flex;
       flex-direction: column;
       position: relative;
@@ -60,6 +61,7 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 22px;
+      box-shadow: 0 12px 32px rgba(239, 35, 60, 0.12);
     }
 
     .auth-brand {
@@ -74,11 +76,12 @@
       height: 22px;
       border-radius: 50%;
       border: 3px solid var(--accent);
+      box-shadow: 0 0 10px rgba(239, 35, 60, 0.5);
     }
 
     .auth-title {
       font-size: 22px;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     .auth-sub {
@@ -106,7 +109,7 @@
 
     .switch-btn.active {
       background: var(--accent);
-      color: #04130d;
+      color: #ffffff;
       border-color: var(--accent);
     }
 
@@ -134,10 +137,10 @@
       display: flex;
       align-items: center;
       font-weight: 700;
-      color: var(--accent);
+      color: var(--accent-bright);
     }
 
-    input, textarea {
+    input, textarea, select {
       width: 100%;
       background: var(--bg-elevated);
       border: 1px solid var(--border);
@@ -148,7 +151,7 @@
       outline: none;
     }
 
-    input:focus {
+    input:focus, textarea:focus {
       border-color: var(--accent);
     }
 
@@ -157,18 +160,31 @@
       padding: 12px;
       border: none;
       border-radius: 12px;
-      background: var(--accent);
-      color: #04130d;
+      background: linear-gradient(135deg, var(--accent-bright), var(--accent-dark));
+      color: #ffffff;
       font-weight: 700;
       font-size: 15px;
       cursor: pointer;
       margin-top: 4px;
     }
 
+    .btn-secondary {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
     .err-text {
       margin-top: 10px;
       font-size: 12px;
-      color: #fbbf24;
+      color: #fca5a5;
       min-height: 16px;
     }
 
@@ -235,7 +251,7 @@
       padding-left: 38px;
       border-radius: 999px;
       background: var(--bg-elevated);
-      border-color: transparent;
+      border-color: var(--border);
     }
 
     .top-pills {
@@ -257,9 +273,9 @@
     }
 
     .pill-btn.active {
-      background: var(--bg-elevated);
+      background: rgba(239, 35, 60, 0.18);
       border-color: var(--accent);
-      color: var(--accent);
+      color: #ff6b81;
     }
 
     .content-area {
@@ -268,8 +284,8 @@
       overflow-y: auto;
     }
 
-    /* Messenger Notes / Stories Strip */
-    .notes-strip {
+    /* Stories Strip */
+    .stories-strip {
       display: flex;
       gap: 14px;
       overflow-x: auto;
@@ -277,11 +293,11 @@
       scrollbar-width: none;
     }
 
-    .notes-strip::-webkit-scrollbar {
+    .stories-strip::-webkit-scrollbar {
       display: none;
     }
 
-    .note-item {
+    .story-item {
       width: 76px;
       flex-shrink: 0;
       display: flex;
@@ -292,9 +308,10 @@
       position: relative;
     }
 
-    .note-bubble {
-      background: #252b35;
-      color: #f9fafb;
+    .story-bubble {
+      background: #241218;
+      border: 1px solid #4c1d2b;
+      color: #ffe4e9;
       font-size: 10px;
       line-height: 1.25;
       padding: 4px 7px;
@@ -305,27 +322,27 @@
       text-overflow: ellipsis;
       margin-bottom: -8px;
       z-index: 2;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
     }
 
-    .note-avatar-wrap {
+    .story-avatar-wrap {
       position: relative;
       width: 60px;
       height: 60px;
       border-radius: 50%;
       padding: 2.5px;
-      background: var(--msg-blue);
+      background: var(--bg-elevated);
       display: grid;
       place-items: center;
       margin-top: 6px;
     }
 
-    .note-avatar-wrap.create-ring {
-      background: transparent;
-      padding: 0;
+    .story-avatar-wrap.has-story {
+      background: linear-gradient(135deg, #ff2a4b, #991b1b);
+      box-shadow: 0 0 12px rgba(239, 35, 60, 0.45);
     }
 
-    .note-avatar {
+    .story-avatar {
       width: 100%;
       height: 100%;
       border-radius: 50%;
@@ -336,25 +353,32 @@
       display: grid;
       place-items: center;
       border: 2px solid var(--bg-main);
+      overflow: hidden;
     }
 
-    .note-plus {
+    .story-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .story-plus {
       position: absolute;
       right: -1px;
       bottom: -1px;
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      background: #2c333f;
+      background: var(--accent);
       border: 2px solid var(--bg-main);
-      color: var(--text-main);
+      color: #ffffff;
       font-size: 14px;
       font-weight: 700;
       display: grid;
       place-items: center;
     }
 
-    .note-name {
+    .story-name {
       margin-top: 6px;
       font-size: 12px;
       color: var(--text-main);
@@ -405,8 +429,24 @@
       place-items: center;
       font-weight: 800;
       font-size: 17px;
-      color: #e5e7eb;
+      color: #fecdd3;
       flex-shrink: 0;
+      overflow: visible;
+    }
+
+    .msg-avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .msg-avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .online-dot {
@@ -416,7 +456,7 @@
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      background: #22c55e;
+      background: #ef233c;
       border: 2.5px solid var(--bg-main);
     }
 
@@ -465,7 +505,7 @@
       width: 11px;
       height: 11px;
       border-radius: 50%;
-      background: var(--msg-blue);
+      background: var(--accent-bright);
     }
 
     .section-title {
@@ -496,24 +536,54 @@
       gap: 12px;
     }
 
+    .avatar-wrap-editable {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     .avatar-circle {
-      width: 48px;
-      height: 48px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
-      background: var(--accent);
-      color: #04130d;
+      background: linear-gradient(135deg, var(--accent-bright), var(--accent-dark));
+      color: #ffffff;
       font-weight: 800;
       display: grid;
       place-items: center;
-      font-size: 17px;
-      flex-shrink: 0;
+      font-size: 18px;
+      overflow: hidden;
+      border: 2px solid var(--accent);
+    }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-cam-badge {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      border: 2px solid var(--bg-card);
+      font-size: 11px;
+      display: grid;
+      place-items: center;
     }
 
     .virtual-card-box {
       margin-top: 10px;
       padding: 14px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+      background: linear-gradient(135deg, #1b0910 0%, #120d10 100%);
+      border: 1px solid #4c1724;
       border-radius: 14px;
       display: flex;
       align-items: center;
@@ -524,11 +594,12 @@
       width: 38px;
       height: 38px;
       border-radius: 10px;
-      background: var(--bg-elevated);
+      background: rgba(239, 35, 60, 0.16);
+      border: 1px solid rgba(239, 35, 60, 0.35);
       display: grid;
       place-items: center;
       font-size: 18px;
-      color: var(--accent);
+      color: var(--accent-bright);
       flex-shrink: 0;
     }
 
@@ -542,14 +613,14 @@
       font-size: 18px;
       font-weight: 800;
       letter-spacing: 1.5px;
-      color: var(--accent);
+      color: #ff4d6d;
     }
 
     .vnum-badge {
       display: inline-block;
-      background: rgba(24, 119, 242, 0.16);
-      color: #60a5fa;
-      border: 1px solid rgba(24, 119, 242, 0.35);
+      background: rgba(239, 35, 60, 0.18);
+      color: #ff758f;
+      border: 1px solid rgba(239, 35, 60, 0.4);
       font-size: 10px;
       font-weight: 700;
       padding: 1px 6px;
@@ -581,11 +652,12 @@
       height: 34px;
       border-radius: 9px;
       background: var(--bg-elevated);
+      border: 1px solid var(--border);
       display: grid;
       place-items: center;
       font-size: 13px;
       font-weight: 700;
-      color: var(--accent);
+      color: var(--accent-bright);
     }
 
     .row-title {
@@ -615,7 +687,7 @@
 
     .toggle-pill .on {
       background: var(--accent);
-      color: #04130d;
+      color: #ffffff;
       font-weight: 700;
     }
 
@@ -632,11 +704,11 @@
       height: 48px;
       border-radius: 50%;
       border: none;
-      background: var(--accent);
-      color: #04130d;
+      background: linear-gradient(135deg, var(--accent-bright), var(--accent-dark));
+      color: #ffffff;
       font-size: 26px;
       font-weight: 700;
-      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+      box-shadow: 0 8px 20px rgba(239, 35, 60, 0.42);
       cursor: pointer;
       z-index: 15;
     }
@@ -646,7 +718,7 @@
       bottom: 0;
       width: 100%;
       max-width: 480px;
-      background: var(--bg-card);
+      background: #0d080b;
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -668,7 +740,7 @@
     }
 
     .nav-item.active {
-      color: var(--accent);
+      color: var(--accent-bright);
       font-weight: 700;
     }
 
@@ -677,76 +749,227 @@
       height: 38px;
       border-radius: 999px;
       border: none;
-      background: var(--accent);
-      color: #04130d;
+      background: linear-gradient(135deg, var(--accent-bright), var(--accent-dark));
+      color: #ffffff;
       font-size: 18px;
       font-weight: 800;
       margin: 0 auto;
       cursor: pointer;
     }
 
+    /* Messenger Inside Chat View */
     .chat-modal {
       position: fixed;
       inset: 0;
       max-width: 480px;
       margin: 0 auto;
-      background: var(--bg-main);
+      background: #060608;
       z-index: 40;
       display: none;
       flex-direction: column;
     }
 
     .chat-modal-head {
-      padding: 12px 14px;
-      background: var(--bg-card);
+      padding: 10px 14px;
+      background: #11090d;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chat-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-arrow-btn {
+      background: none;
+      border: none;
+      color: var(--accent-bright);
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .chat-head-avatar {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fecdd3;
+      flex-shrink: 0;
+    }
+
+    .chat-head-avatar .msg-avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .chat-head-avatar .online-dot {
+      width: 11px;
+      height: 11px;
+      border-width: 2px;
     }
 
     .chat-messages {
       flex: 1;
       overflow-y: auto;
-      padding: 14px;
+      padding: 14px 12px;
       display: flex;
       flex-direction: column;
+      gap: 6px;
+    }
+
+    .date-divider {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #8a777f;
+      letter-spacing: 0.4px;
+      margin: 12px 0 6px;
+      text-transform: uppercase;
+    }
+
+    .msg-line {
+      display: flex;
+      align-items: flex-end;
       gap: 8px;
+      margin-bottom: 2px;
+    }
+
+    .msg-line.me {
+      justify-content: flex-end;
+    }
+
+    .msg-line.other {
+      justify-content: flex-start;
+    }
+
+    .mini-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: #fecdd3;
+      font-size: 10px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .mini-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .bubble {
-      max-width: 78%;
-      padding: 10px 12px;
-      border-radius: 16px;
-      font-size: 14px;
+      max-width: 72%;
+      padding: 9px 14px;
+      border-radius: 18px;
+      font-size: 14.5px;
+      line-height: 1.35;
+      word-wrap: break-word;
     }
 
     .bubble.me {
-      align-self: flex-end;
-      background: var(--msg-blue);
+      background: linear-gradient(135deg, #ff2a4b, #b91c1c);
       color: #ffffff;
-      border-bottom-right-radius: 4px;
+      border-bottom-right-radius: 6px;
     }
 
     .bubble.other {
-      align-self: flex-start;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-bottom-left-radius: 4px;
+      background: #1d1519;
+      border: 1px solid #301a22;
+      color: #f9fafb;
+      border-bottom-left-radius: 6px;
+    }
+
+    .bubble.thumb-bubble {
+      background: transparent;
+      border: none;
+      padding: 2px 6px;
+      font-size: 28px;
+      line-height: 1.1;
     }
 
     .chat-input-bar {
-      padding: 10px;
-      background: var(--bg-card);
+      padding: 8px 10px;
+      background: #0d080b;
       border-top: 1px solid var(--border);
       display: flex;
+      align-items: center;
       gap: 8px;
+    }
+
+    .chat-quick-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: #ff758f;
+      font-size: 16px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .chat-pill-input {
+      flex: 1;
+      background: #1b1116 !important;
+      border: 1px solid #351923 !important;
+      border-radius: 999px !important;
+      padding: 9px 14px !important;
+      font-size: 14px !important;
+    }
+
+    .thumb-send-btn {
+      background: none;
+      border: none;
+      color: var(--accent-bright);
+      font-size: 22px;
+      cursor: pointer;
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+
+    .send-arrow-btn {
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .info-modal {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.8);
       z-index: 50;
       display: none;
       align-items: center;
@@ -756,16 +979,53 @@
 
     .info-card {
       width: 100%;
-      max-width: 380px;
+      max-width: 390px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 18px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 12px;
+      display: inline-block;
+      margin: 10px auto;
+    }
+
+    .qr-center {
+      text-align: center;
+      margin: 8px 0 12px;
+    }
+
+    .story-preview-img {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .story-viewer-box {
+      background: linear-gradient(160deg, #2b0914 0%, #0d070a 100%);
+      border: 1px solid #591829;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      text-align: center;
     }
   </style>
 </head>
 <body>
   <div class="phone-frame">
+    <!-- Hidden File Inputs -->
+    <input id="avatarFileInput" type="file" accept="image/*" style="display: none;" />
+    <input id="storyFileInput" type="file" accept="image/*" style="display: none;" />
+
     <!-- Auth Screen -->
     <div id="authScreen" class="auth-screen">
       <div class="auth-box">
@@ -856,23 +1116,32 @@
       </nav>
     </div>
 
-    <!-- Real-Time Chat Modal -->
+    <!-- Messenger Inside Chat Modal -->
     <div id="chatModal" class="chat-modal">
       <div class="chat-modal-head">
-        <div>
-          <div id="modalFriendName" style="font-weight: 700;">বন্ধু</div>
-          <div id="modalFriendPhone" style="font-size: 12px; color: var(--text-muted);">+880...</div>
+        <div class="chat-head-left">
+          <button id="closeChatModal" class="back-arrow-btn" type="button" title="ফিরে যান">←</button>
+          <div id="modalFriendAvatar" class="chat-head-avatar">
+            <div class="msg-avatar-inner">FR</div>
+            <span class="online-dot"></span>
+          </div>
+          <div>
+            <div id="modalFriendName" style="font-weight: 700; font-size: 15px;">বন্ধু</div>
+            <div id="modalFriendPhone" style="font-size: 11.5px; color: var(--text-muted);">Active now • +880...</div>
+          </div>
         </div>
-        <button id="closeChatModal" class="icon-btn" type="button">✕</button>
       </div>
+
       <div id="chatMessages" class="chat-messages"></div>
+
       <form id="chatSendForm" class="chat-input-bar">
-        <input id="chatTextInput" type="text" placeholder="মেসেজ লিখুন..." autocomplete="off" />
-        <button class="btn-primary" style="width: auto; margin-top: 0; padding: 0 16px;" type="submit">পাঠান</button>
+        <button id="btnEmojiInsert" class="chat-quick-btn" type="button" title="ইমোজি">😊</button>
+        <input id="chatTextInput" class="chat-pill-input" type="text" placeholder="Message" autocomplete="off" />
+        <button id="sendOrThumbBtn" class="thumb-send-btn" type="submit" title="পাঠান / লাইক">👍</button>
       </form>
     </div>
 
-    <!-- Info / Action Modal -->
+    <!-- Info / Story / QR Modal -->
     <div id="infoModal" class="info-modal">
       <div class="info-card">
         <div id="infoModalTitle" style="font-size: 17px; font-weight: 700; margin-bottom: 10px;"></div>
@@ -917,9 +1186,11 @@
     let currentTab = "me"; // "chats" | "friends" | "discover" | "me"
     let me = null;
     let friendsCache = [];
-    let chatSummaryMap = {}; // phone -> { lastText, lastSenderPhone, lastTime, unreadCount }
+    let chatSummaryMap = {};
+    let storiesMap = {}; // phone -> { text, imageData, createdAtMs, name, avatarUrl }
     let friendListeners = {};
     let chatRoomListeners = {};
+    let storyListeners = {};
     let activeChatFriend = null;
     let unsubUser = null;
     let unsubMsgs = null;
@@ -940,12 +1211,17 @@
     const contentArea = document.getElementById("contentArea");
     const globalSearch = document.getElementById("globalSearch");
 
+    const avatarFileInput = document.getElementById("avatarFileInput");
+    const storyFileInput = document.getElementById("storyFileInput");
+
     const chatModal = document.getElementById("chatModal");
+    const modalFriendAvatar = document.getElementById("modalFriendAvatar");
     const modalFriendName = document.getElementById("modalFriendName");
     const modalFriendPhone = document.getElementById("modalFriendPhone");
     const chatMessages = document.getElementById("chatMessages");
     const chatSendForm = document.getElementById("chatSendForm");
     const chatTextInput = document.getElementById("chatTextInput");
+    const sendOrThumbBtn = document.getElementById("sendOrThumbBtn");
 
     const infoModal = document.getElementById("infoModal");
     const infoModalTitle = document.getElementById("infoModalTitle");
@@ -976,7 +1252,7 @@
 
     function formatVirtualNumber(rawNum) {
       const n = Number(rawNum);
-      if (!Number.isFinite(n) || n <= 0) return "0000";
+      if (!Number.isFinite(n) || n <= 0) return "0001";
       return String(Math.floor(n)).padStart(4, "0");
     }
 
@@ -989,6 +1265,135 @@
         transaction.set(counterRef, { lastNumber: nextNum }, { merge: true });
         return nextNum;
       });
+    }
+
+    async function ensureUserHasVirtualNumber(userObj) {
+      const currentNum = Number(userObj.virtualNumber);
+      if (Number.isFinite(currentNum) && currentNum > 0) {
+        return userObj;
+      }
+      const nextNum = await getNextVirtualNumber();
+      const formatted = formatVirtualNumber(nextNum);
+      const updated = {
+        ...userObj,
+        virtualNumber: nextNum,
+        virtualCode: formatted,
+        chatId: "letchat_" + formatted
+      };
+      await updateDoc(doc(db, "users", userObj.phone), {
+        virtualNumber: nextNum,
+        virtualCode: formatted,
+        chatId: "letchat_" + formatted
+      });
+      return updated;
+    }
+
+    function compressImageToDataUrl(file, maxSize, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > h && w > maxSize) {
+              h = Math.round((h * maxSize) / w);
+              w = maxSize;
+            } else if (h >= w && h > maxSize) {
+              w = Math.round((w * maxSize) / h);
+              h = maxSize;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderAvatarContent(name, avatarUrl) {
+      if (avatarUrl) {
+        return `<img src="${esc(avatarUrl)}" alt="${esc(name)}" />`;
+      }
+      return initials(name);
+    }
+
+    function buildQrSvg(payloadText) {
+      const size = 21;
+      let seed = 2166136261;
+      for (let i = 0; i < payloadText.length; i++) {
+        seed ^= payloadText.charCodeAt(i);
+        seed = Math.imul(seed, 16777619);
+      }
+
+      function isFinder(r, c) {
+        const boxes = [
+          [0, 0],
+          [0, size - 7],
+          [size - 7, 0]
+        ];
+        for (const [br, bc] of boxes) {
+          if (r >= br && r < br + 7 && c >= bc && c < bc + 7) {
+            const ir = r - br;
+            const ic = c - bc;
+            if (ir === 0 || ir === 6 || ic === 0 || ic === 6) return true;
+            if (ir >= 2 && ir <= 4 && ic >= 2 && ic <= 4) return true;
+            return false;
+          }
+        }
+        return null;
+      }
+
+      let rects = "";
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const f = isFinder(r, c);
+          let dark = false;
+          if (f === true) {
+            dark = true;
+          } else if (f === false) {
+            dark = false;
+          } else {
+            seed = (seed * 1664525 + 1013904223) >>> 0;
+            dark = (seed & 1) === 1;
+          }
+          if (dark) {
+            rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#0b1218"/>`;
+          }
+        }
+      }
+
+      return `
+        <div class="qr-center">
+          <div class="qr-box">
+            <svg viewBox="0 0 ${size} ${size}" width="148" height="148" shape-rendering="crispEdges">
+              ${rects}
+            </svg>
+          </div>
+        </div>
+      `;
+    }
+
+    function openQrModalForUser(u) {
+      const vNum = formatVirtualNumber(u.virtualNumber);
+      showInfo(
+        "ভার্চুয়াল নম্বর ও QR কোড",
+        `
+          ${buildQrSvg(`${u.phone}|${vNum}|${u.name}`)}
+          <div style="text-align:center;">
+            নাম: <b>${esc(u.name)}</b><br>
+            ভার্চুয়াল নম্বর: <b>${esc(vNum)}</b><br>
+            ফোন: <b>${esc(u.phone)}</b>
+          </div>
+        `
+      );
     }
 
     function roomId(a, b) {
@@ -1017,6 +1422,24 @@
         return d.toLocaleDateString([], { weekday: "short" });
       }
       return d.toLocaleDateString([], { month: "short", day: "numeric" });
+    }
+
+    function formatDateDivider(ts) {
+      if (!ts || !ts.toDate) return "";
+      const d = ts.toDate();
+      const now = new Date();
+      const sameDay =
+        d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate();
+      if (sameDay) {
+        return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
+      const wd = d.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase();
+      const md = d.toLocaleDateString("en-US", { month: "short", day: "numeric" }).toUpperCase();
+      const tm = d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+      const diffDays = Math.floor((now - d) / (1000 * 60 * 60 * 24));
+      return diffDays < 7 ? `${wd} AT ${tm}` : `${md} AT ${tm}`;
     }
 
     function getLastReadKey(friendPhone) {
@@ -1080,6 +1503,7 @@
             virtualCode: formattedVNum,
             chatId: "letchat_" + formattedVNum,
             phone,
+            avatarUrl: "",
             note: "",
             pinHash,
             friends: [],
@@ -1097,7 +1521,8 @@
             authError.textContent = "ভুল পাসওয়ার্ড/পিন।";
             return;
           }
-          startSession(data);
+          const fixedUser = await ensureUserHasVirtualNumber(data);
+          startSession(fixedUser);
         }
       } catch (err) {
         console.error(err);
@@ -1108,8 +1533,31 @@
     function clearFriendListeners() {
       Object.values(friendListeners).forEach((fn) => fn && fn());
       Object.values(chatRoomListeners).forEach((fn) => fn && fn());
+      Object.values(storyListeners).forEach((fn) => fn && fn());
       friendListeners = {};
       chatRoomListeners = {};
+      storyListeners = {};
+    }
+
+    function attachStoryListenerForPhone(targetPhone) {
+      if (storyListeners[targetPhone]) return;
+      storyListeners[targetPhone] = onSnapshot(doc(db, "stories", targetPhone), (sSnap) => {
+        if (!sSnap.exists()) {
+          delete storiesMap[targetPhone];
+        } else {
+          const s = sSnap.data();
+          const createdMs = Number(s.createdAtMs || 0);
+          const isFresh = Date.now() - createdMs < 24 * 60 * 60 * 1000;
+          if (isFresh && (s.text || s.imageData)) {
+            storiesMap[targetPhone] = s;
+          } else {
+            delete storiesMap[targetPhone];
+          }
+        }
+        if (currentTab === "chats") {
+          renderActiveTab();
+        }
+      });
     }
 
     function startSession(userData) {
@@ -1118,10 +1566,13 @@
       authScreen.style.display = "none";
       mainApp.style.display = "flex";
 
+      attachStoryListenerForPhone(userData.phone);
+
       if (unsubUser) unsubUser();
-      unsubUser = onSnapshot(doc(db, "users", userData.phone), (snap) => {
+      unsubUser = onSnapshot(doc(db, "users", userData.phone), async (snap) => {
         if (snap.exists()) {
-          me = snap.data();
+          me = await ensureUserHasVirtualNumber(snap.data());
+          attachStoryListenerForPhone(me.phone);
           syncFriendsAndRooms(me.friends || []);
           renderActiveTab();
         }
@@ -1143,13 +1594,22 @@
           delete chatRoomListeners[p];
         }
       });
+      Object.keys(storyListeners).forEach((p) => {
+        if (p !== me.phone && !targetSet.has(p)) {
+          storyListeners[p]();
+          delete storyListeners[p];
+          delete storiesMap[p];
+        }
+      });
 
       friendPhones.forEach((fPhone) => {
+        attachStoryListenerForPhone(fPhone);
+
         if (!friendListeners[fPhone]) {
           friendListeners[fPhone] = onSnapshot(doc(db, "users", fPhone), (fSnap) => {
             const fData = fSnap.exists()
               ? fSnap.data()
-              : { name: fPhone, phone: fPhone, virtualNumber: 0, note: "" };
+              : { name: fPhone, phone: fPhone, virtualNumber: 1, note: "", avatarUrl: "" };
 
             const idx = friendsCache.findIndex((x) => x.phone === fPhone);
             if (idx >= 0) friendsCache[idx] = fData;
@@ -1223,20 +1683,122 @@
 
     globalSearch.addEventListener("input", () => renderActiveTab());
 
-    function openNoteEditor() {
+    // Profile Picture Upload Handler
+    avatarFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !me) return;
+      try {
+        const dataUrl = await compressImageToDataUrl(file, 320, 0.78);
+        await updateDoc(doc(db, "users", me.phone), { avatarUrl: dataUrl });
+      } catch (err) {
+        console.error(err);
+        showInfo("সমস্যা", "প্রোফাইল ছবি লোড করা যায়নি। অন্য একটি ছবি চেষ্টা করুন।");
+      } finally {
+        avatarFileInput.value = "";
+      }
+    });
+
+    // Story Create & View Modals
+    function openCreateStoryModal() {
+      let pickedStoryImg = "";
+      const existing = storiesMap[me.phone];
+      if (existing?.imageData) pickedStoryImg = existing.imageData;
+
       showInfo(
-        "What's up? (আপনার নোট আপডেট করুন)",
+        "নতুন স্টোরি দিন",
         `
-          <input id="myNoteInput" type="text" maxlength="60" value="${esc(me.note || "")}" placeholder="আজকের ভাবনা বা স্ট্যাটাস লিখুন..." style="margin-bottom:10px;" />
-          <button id="saveNoteBtn" class="btn-primary" type="button">নোট সেভ করুন</button>
+          <div class="field">
+            <label>স্টোরি লেখা / ক্যাপশন</label>
+            <textarea id="storyTextInput" rows="2" placeholder="আজ কী করছেন বা কী ভাবছেন লিখুন...">${esc(existing?.text || "")}</textarea>
+          </div>
+          <div id="storyImgPreviewWrap" style="${pickedStoryImg ? "" : "display:none;"}">
+            <img id="storyImgPreviewEl" class="story-preview-img" src="${pickedStoryImg}" alt="Story preview" />
+          </div>
+          <button id="pickStoryPhotoBtn" class="btn-secondary" type="button">📷 গ্যালারি থেকে স্টোরি ছবি যুক্ত করুন</button>
+          <button id="publishStoryBtn" class="btn-primary" type="button">স্টোরি প্রকাশ করুন</button>
+          <div id="storyErrMsg" class="err-text"></div>
         `
       );
+
       setTimeout(() => {
-        document.getElementById("saveNoteBtn").addEventListener("click", async () => {
-          const val = document.getElementById("myNoteInput").value.trim();
-          await updateDoc(doc(db, "users", me.phone), { note: val });
+        const pickBtn = document.getElementById("pickStoryPhotoBtn");
+        const pubBtn = document.getElementById("publishStoryBtn");
+        const errEl = document.getElementById("storyErrMsg");
+
+        pickBtn.addEventListener("click", () => {
+          storyFileInput.onchange = async (ev) => {
+            const f = ev.target.files?.[0];
+            if (!f) return;
+            try {
+              pickedStoryImg = await compressImageToDataUrl(f, 640, 0.75);
+              const wrap = document.getElementById("storyImgPreviewWrap");
+              const imgEl = document.getElementById("storyImgPreviewEl");
+              if (wrap && imgEl) {
+                imgEl.src = pickedStoryImg;
+                wrap.style.display = "block";
+              }
+            } catch (e2) {
+              console.error(e2);
+              errEl.textContent = "ছবি যুক্ত করা যায়নি।";
+            } finally {
+              storyFileInput.value = "";
+            }
+          };
+          storyFileInput.click();
+        });
+
+        pubBtn.addEventListener("click", async () => {
+          const txt = (document.getElementById("storyTextInput")?.value || "").trim();
+          if (!txt && !pickedStoryImg) {
+            errEl.textContent = "স্টোরিতে অন্তত কিছু লিখুন বা একটি ছবি দিন।";
+            return;
+          }
+          await setDoc(doc(db, "stories", me.phone), {
+            phone: me.phone,
+            name: me.name,
+            avatarUrl: me.avatarUrl || "",
+            text: txt,
+            imageData: pickedStoryImg || "",
+            createdAtMs: Date.now()
+          });
           infoModal.style.display = "none";
         });
+      }, 30);
+    }
+
+    function openStoryViewer(targetUser, storyObj) {
+      const isMine = targetUser.phone === me.phone;
+      const vNum = formatVirtualNumber(targetUser.virtualNumber);
+      showInfo(
+        `${targetUser.name} (${vNum})`,
+        `
+          <div class="story-viewer-box">
+            ${storyObj.imageData ? `<img class="story-preview-img" src="${esc(storyObj.imageData)}" alt="Story" />` : ""}
+            ${storyObj.text ? `<div style="font-size:15px;font-weight:600;color:#ffffff;">${esc(storyObj.text)}</div>` : ""}
+          </div>
+          ${
+            isMine
+              ? `<button id="editMyStoryBtn" class="btn-secondary" type="button">নতুন স্টোরি আপডেট করুন</button>`
+              : `<button id="replyStoryChatBtn" class="btn-secondary" type="button">💬 চ্যাটে রিপ্লাই দিন</button>`
+          }
+        `
+      );
+
+      setTimeout(() => {
+        const editBtn = document.getElementById("editMyStoryBtn");
+        if (editBtn) {
+          editBtn.addEventListener("click", () => {
+            infoModal.style.display = "none";
+            openCreateStoryModal();
+          });
+        }
+        const replyBtn = document.getElementById("replyStoryChatBtn");
+        if (replyBtn) {
+          replyBtn.addEventListener("click", () => {
+            infoModal.style.display = "none";
+            openChatWith(targetUser);
+          });
+        }
       }, 30);
     }
 
@@ -1277,21 +1839,14 @@
 
     document.getElementById("fabPlus").addEventListener("click", openAddFriendDialog);
     document.getElementById("btnQuickAdd").addEventListener("click", openAddFriendDialog);
-    document.getElementById("btnGridMenu").addEventListener("click", () => {
-      const vNum = formatVirtualNumber(me.virtualNumber);
-      showInfo(
-        "ভার্চুয়াল নম্বর ও QR কোড",
-        `নাম: <b>${esc(me.name)}</b><br>ভার্চুয়াল নম্বর: <b>${esc(vNum)}</b><br>ID: <b>${esc(me.chatId || me.phone)}</b><br>ফোন: <b>${esc(me.phone)}</b>`
-      );
-    });
-    document.getElementById("navScan").addEventListener("click", () => {
-      showInfo("QR স্ক্যানার", "ফোন নম্বর দিয়ে বন্ধু যুক্ত করতে '+' বাটনে চাপুন।");
-    });
+    document.getElementById("btnGridMenu").addEventListener("click", () => openQrModalForUser(me));
+    document.getElementById("navScan").addEventListener("click", () => openQrModalForUser(me));
 
     function renderActiveTab() {
       if (!me) return;
       const q = globalSearch.value.trim().toLowerCase();
       const myVNum = formatVirtualNumber(me.virtualNumber);
+      const myStory = storiesMap[me.phone];
 
       if (currentTab === "chats") {
         const activeFriends = friendsCache.filter((f) => (me.friends || []).includes(f.phone));
@@ -1306,28 +1861,30 @@
           );
         });
 
-        const notesHtml = `
-          <div class="notes-strip">
-            <div class="note-item" id="myNoteCard">
-              <div class="note-bubble">${esc(me.note || "What's up?")}</div>
-              <div class="note-avatar-wrap create-ring">
-                <div class="note-avatar">${initials(me.name)}</div>
-                <div class="note-plus">+</div>
+        const storiesHtml = `
+          <div class="stories-strip">
+            <div class="story-item" id="myStoryItem">
+              <div class="story-bubble">${esc(myStory?.text || "স্টোরি দিন")}</div>
+              <div class="story-avatar-wrap ${myStory ? "has-story" : ""}">
+                <div class="story-avatar">${renderAvatarContent(me.name, me.avatarUrl)}</div>
+                <div class="story-plus">+</div>
               </div>
-              <div class="note-name">Create note</div>
+              <div class="story-name">${myStory ? "Your story" : "Create story"}</div>
             </div>
             ${activeFriends
-              .map(
-                (f) => `
-              <div class="note-item" data-chat-phone="${esc(f.phone)}">
-                <div class="note-bubble">${esc(f.note || formatVirtualNumber(f.virtualNumber))}</div>
-                <div class="note-avatar-wrap">
-                  <div class="note-avatar">${initials(f.name)}</div>
-                </div>
-                <div class="note-name">${esc(f.name)}</div>
-              </div>
-            `
-              )
+              .map((f) => {
+                const fStory = storiesMap[f.phone];
+                const bubbleTxt = fStory?.text || (fStory?.imageData ? "📷 স্টোরি" : formatVirtualNumber(f.virtualNumber));
+                return `
+                  <div class="story-item" data-story-phone="${esc(f.phone)}">
+                    <div class="story-bubble">${esc(bubbleTxt)}</div>
+                    <div class="story-avatar-wrap ${fStory ? "has-story" : ""}">
+                      <div class="story-avatar">${renderAvatarContent(f.name, f.avatarUrl)}</div>
+                    </div>
+                    <div class="story-name">${esc(f.name)}</div>
+                  </div>
+                `;
+              })
               .join("")}
           </div>
         `;
@@ -1355,7 +1912,7 @@
                   <div class="msg-row" data-chat-phone="${esc(f.phone)}">
                     <div class="msg-row-left">
                       <div class="msg-avatar-box">
-                        ${initials(f.name)}
+                        <div class="msg-avatar-inner">${renderAvatarContent(f.name, f.avatarUrl)}</div>
                         <span class="online-dot"></span>
                       </div>
                       <div class="msg-meta">
@@ -1377,11 +1934,28 @@
           : `<div class="card"><div class="list-row"><div class="row-sub">কোনো চ্যাট পাওয়া যায়নি। '+' বাটনে চাপ দিয়ে বন্ধু যুক্ত করুন।</div></div></div>`;
 
         contentArea.innerHTML = `
-          ${notesHtml}
+          ${storiesHtml}
           <div class="messenger-list">${rowsHtml}</div>
         `;
 
-        document.getElementById("myNoteCard").addEventListener("click", openNoteEditor);
+        document.getElementById("myStoryItem").addEventListener("click", () => {
+          if (myStory) openStoryViewer(me, myStory);
+          else openCreateStoryModal();
+        });
+
+        contentArea.querySelectorAll("[data-story-phone]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const p = el.dataset.storyPhone;
+            const friend = activeFriends.find((x) => x.phone === p);
+            const fStory = storiesMap[p];
+            if (friend && fStory) {
+              openStoryViewer(friend, fStory);
+            } else if (friend) {
+              openChatWith(friend);
+            }
+          });
+        });
+
         contentArea.querySelectorAll("[data-chat-phone]").forEach((el) => {
           el.addEventListener("click", () => {
             const friend = activeFriends.find((x) => x.phone === el.dataset.chatPhone);
@@ -1411,7 +1985,7 @@
                       (f) => `
                   <div class="list-row" data-phone="${esc(f.phone)}">
                     <div class="row-left">
-                      <div class="avatar-circle" style="width:40px;height:40px;font-size:14px;">${initials(f.name)}</div>
+                      <div class="avatar-circle" style="width:42px;height:42px;font-size:14px;">${renderAvatarContent(f.name, f.avatarUrl)}</div>
                       <div>
                         <div class="row-title">${esc(f.name)} <span class="vnum-badge">${esc(formatVirtualNumber(f.virtualNumber))}</span></div>
                         <div class="row-sub">${esc(f.phone)}</div>
@@ -1439,6 +2013,16 @@
         contentArea.innerHTML = `
           <div class="section-title">Discover</div>
           <div class="card">
+            <div class="list-row" id="discCreateStory">
+              <div class="row-left">
+                <div class="row-badge">✦</div>
+                <div>
+                  <div class="row-title">নতুন স্টোরি দিন</div>
+                  <div class="row-sub">লেখা বা ছবি দিয়ে ২৪ ঘণ্টার স্টোরি পোস্ট করুন</div>
+                </div>
+              </div>
+              <span>›</span>
+            </div>
             <div class="list-row" id="discAddFriend">
               <div class="row-left">
                 <div class="row-badge">+</div>
@@ -1461,20 +2045,19 @@
             </div>
           </div>
         `;
+        document.getElementById("discCreateStory").addEventListener("click", openCreateStoryModal);
         document.getElementById("discAddFriend").addEventListener("click", openAddFriendDialog);
-        document.getElementById("discQr").addEventListener("click", () => {
-          showInfo(
-            "ভার্চুয়াল নম্বর ও QR কোড",
-            `নাম: <b>${esc(me.name)}</b><br>ভার্চুয়াল নম্বর: <b>${esc(myVNum)}</b><br>ID: <b>${esc(me.chatId || me.phone)}</b><br>ফোন: <b>${esc(me.phone)}</b>`
-          );
-        });
+        document.getElementById("discQr").addEventListener("click", () => openQrModalForUser(me));
         return;
       }
 
       contentArea.innerHTML = `
         <div class="card profile-card">
           <div class="profile-meta">
-            <div class="avatar-circle">${initials(me.name)}</div>
+            <div id="btnPickAvatar" class="avatar-wrap-editable" title="প্রোফাইল পিকচার পরিবর্তন করুন">
+              <div class="avatar-circle">${renderAvatarContent(me.name, me.avatarUrl)}</div>
+              <div class="avatar-cam-badge">📷</div>
+            </div>
             <div>
               <div style="font-weight:700;font-size:15px;">${esc(me.name)}</div>
               <div style="font-size:12px;color:var(--text-muted);">${esc(me.phone)}</div>
@@ -1493,6 +2076,28 @@
 
         <div class="section-title">সাধারণ</div>
         <div class="card">
+          <div class="list-row" id="rowChangeAvatar">
+            <div class="row-left">
+              <div class="row-badge">🖼</div>
+              <div>
+                <div class="row-title">প্রোফাইল পিকচার</div>
+                <div class="row-sub">গ্যালারি থেকে নতুন ছবি সেট করুন</div>
+              </div>
+            </div>
+            <span>›</span>
+          </div>
+
+          <div class="list-row" id="rowPostStory">
+            <div class="row-left">
+              <div class="row-badge">✦</div>
+              <div>
+                <div class="row-title">স্টোরি দিন</div>
+                <div class="row-sub">${myStory ? "আপনার স্টোরি চালু আছে" : "নতুন স্টোরি তৈরি করুন"}</div>
+              </div>
+            </div>
+            <span>›</span>
+          </div>
+
           <div class="list-row" id="rowLang">
             <div class="row-left">
               <div class="row-badge">A/ক</div>
@@ -1573,6 +2178,10 @@
         </div>
       `;
 
+      document.getElementById("btnPickAvatar").addEventListener("click", () => avatarFileInput.click());
+      document.getElementById("rowChangeAvatar").addEventListener("click", () => avatarFileInput.click());
+      document.getElementById("rowPostStory").addEventListener("click", openCreateStoryModal);
+
       document.getElementById("btnEditName").addEventListener("click", () => {
         showInfo(
           "নাম পরিবর্তন করুন",
@@ -1601,12 +2210,7 @@
         renderActiveTab();
       });
 
-      document.getElementById("rowQr").addEventListener("click", () => {
-        showInfo(
-          "ভার্চুয়াল নম্বর ও QR কোড",
-          `নাম: <b>${esc(me.name)}</b><br>ভার্চুয়াল নম্বর: <b>${esc(myVNum)}</b><br>ID: <b>${esc(me.chatId || me.phone)}</b><br>ফোন: <b>${esc(me.phone)}</b>`
-        );
-      });
+      document.getElementById("rowQr").addEventListener("click", () => openQrModalForUser(me));
 
       contentArea.querySelectorAll(".list-row[data-info]").forEach((row) => {
         row.addEventListener("click", () => {
@@ -1626,10 +2230,30 @@
         me = null;
         friendsCache = [];
         chatSummaryMap = {};
+        storiesMap = {};
         mainApp.style.display = "none";
         authScreen.style.display = "flex";
       });
     }
+
+    function syncSendButtonState() {
+      const hasText = chatTextInput.value.trim().length > 0;
+      if (hasText) {
+        sendOrThumbBtn.className = "send-arrow-btn";
+        sendOrThumbBtn.textContent = "পাঠান";
+      } else {
+        sendOrThumbBtn.className = "thumb-send-btn";
+        sendOrThumbBtn.textContent = "👍";
+      }
+    }
+
+    chatTextInput.addEventListener("input", syncSendButtonState);
+
+    document.getElementById("btnEmojiInsert").addEventListener("click", () => {
+      chatTextInput.value += " 😊";
+      chatTextInput.focus();
+      syncSendButtonState();
+    });
 
     function openChatWith(friend) {
       activeChatFriend = friend;
@@ -1640,8 +2264,11 @@
       if (currentTab === "chats") renderActiveTab();
 
       const fVNum = formatVirtualNumber(friend.virtualNumber);
+      modalFriendAvatar.innerHTML = `<div class="msg-avatar-inner">${renderAvatarContent(friend.name, friend.avatarUrl)}</div><span class="online-dot"></span>`;
       modalFriendName.textContent = `${friend.name} (${fVNum})`;
-      modalFriendPhone.textContent = friend.phone;
+      modalFriendPhone.textContent = `Active now • ${friend.phone}`;
+      chatTextInput.value = "";
+      syncSendButtonState();
       chatModal.style.display = "flex";
       chatTextInput.focus();
 
@@ -1649,14 +2276,39 @@
       const q = query(collection(db, "chats", roomId(me.phone, friend.phone), "messages"), orderBy("createdAt", "asc"));
       unsubMsgs = onSnapshot(q, (snap) => {
         chatMessages.innerHTML = "";
+        let lastDivider = "";
+
         snap.forEach((d) => {
           const m = d.data();
+          const divLabel = formatDateDivider(m.createdAt);
+          if (divLabel && divLabel !== lastDivider) {
+            lastDivider = divLabel;
+            const divEl = document.createElement("div");
+            divEl.className = "date-divider";
+            divEl.textContent = divLabel;
+            chatMessages.appendChild(divEl);
+          }
+
           const mine = m.senderPhone === me.phone;
-          const div = document.createElement("div");
-          div.className = "bubble " + (mine ? "me" : "other");
-          div.textContent = m.text;
-          chatMessages.appendChild(div);
+          const isThumb = m.text === "👍";
+          const line = document.createElement("div");
+          line.className = "msg-line " + (mine ? "me" : "other");
+
+          const bubble = document.createElement("div");
+          bubble.className = "bubble " + (mine ? "me" : "other") + (isThumb ? " thumb-bubble" : "");
+          bubble.textContent = m.text;
+
+          if (!mine) {
+            const av = document.createElement("div");
+            av.className = "mini-avatar";
+            av.innerHTML = renderAvatarContent(friend.name, friend.avatarUrl);
+            line.appendChild(av);
+          }
+
+          line.appendChild(bubble);
+          chatMessages.appendChild(line);
         });
+
         chatMessages.scrollTop = chatMessages.scrollHeight;
         localStorage.setItem(getLastReadKey(friend.phone), String(Date.now()));
       });
@@ -1675,9 +2327,11 @@
     chatSendForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!activeChatFriend || !me) return;
-      const txt = chatTextInput.value.trim();
-      if (!txt) return;
+      const typed = chatTextInput.value.trim();
+      const txt = typed || "👍";
       chatTextInput.value = "";
+      syncSendButtonState();
+
       await addDoc(collection(db, "chats", roomId(me.phone, activeChatFriend.phone), "messages"), {
         senderPhone: me.phone,
         receiverPhone: activeChatFriend.phone,
@@ -1696,8 +2350,11 @@
 
     const saved = localStorage.getItem("lets_chat_phone");
     if (saved) {
-      getDoc(doc(db, "users", saved)).then((snap) => {
-        if (snap.exists()) startSession(snap.data());
+      getDoc(doc(db, "users", saved)).then(async (snap) => {
+        if (snap.exists()) {
+          const fixedUser = await ensureUserHasVirtualNumber(snap.data());
+          startSession(fixedUser);
+        }
       }).catch(() => {});
     }
   </script>
