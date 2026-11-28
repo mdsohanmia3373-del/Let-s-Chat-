@@ -6,14 +6,15 @@
   <title>Let's Chat</title>
   <style>
     :root {
-      --bg-main: #0b1218;
-      --bg-card: #121c24;
-      --bg-elevated: #192631;
-      --border: #243442;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
+      --bg-main: #07090c;
+      --bg-card: #12161c;
+      --bg-elevated: #1c222b;
+      --border: #262e3a;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
       --accent: #10b981;
       --accent-dark: #059669;
+      --msg-blue: #1877f2;
       --danger: #ef4444;
     }
 
@@ -190,8 +191,9 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 20px;
-      font-weight: 700;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
     }
 
     .header-actions {
@@ -224,26 +226,27 @@
 
     .search-input-wrap span {
       position: absolute;
-      left: 12px;
+      left: 14px;
       color: var(--text-muted);
       font-size: 14px;
     }
 
     .search-input-wrap input {
-      padding-left: 34px;
-      border-radius: 12px;
-      background: var(--bg-card);
+      padding-left: 38px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border-color: transparent;
     }
 
     .top-pills {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      padding: 0 16px 12px;
+      padding: 0 16px 10px;
     }
 
     .pill-btn {
-      padding: 9px 6px;
+      padding: 8px 6px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--bg-card);
@@ -263,6 +266,206 @@
       flex: 1;
       padding: 0 16px 16px;
       overflow-y: auto;
+    }
+
+    /* Messenger Notes / Stories Strip */
+    .notes-strip {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 6px 0 14px;
+      scrollbar-width: none;
+    }
+
+    .notes-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .note-item {
+      width: 76px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .note-bubble {
+      background: #252b35;
+      color: #f9fafb;
+      font-size: 10px;
+      line-height: 1.25;
+      padding: 4px 7px;
+      border-radius: 10px;
+      max-width: 76px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: -8px;
+      z-index: 2;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .note-avatar-wrap {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: var(--msg-blue);
+      display: grid;
+      place-items: center;
+      margin-top: 6px;
+    }
+
+    .note-avatar-wrap.create-ring {
+      background: transparent;
+      padding: 0;
+    }
+
+    .note-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 17px;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--bg-main);
+    }
+
+    .note-plus {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2c333f;
+      border: 2px solid var(--bg-main);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .note-name {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-main);
+      max-width: 76px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Messenger Chat List */
+    .messenger-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .msg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 6px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .msg-row:hover {
+      background: var(--bg-card);
+    }
+
+    .msg-row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .msg-avatar-box {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 17px;
+      color: #e5e7eb;
+      flex-shrink: 0;
+    }
+
+    .online-dot {
+      position: absolute;
+      right: 1px;
+      bottom: 1px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #22c55e;
+      border: 2.5px solid var(--bg-main);
+    }
+
+    .msg-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .msg-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .msg-preview {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .msg-preview.unread {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .msg-row-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .msg-time-col {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .unread-badge {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--msg-blue);
     }
 
     .section-title {
@@ -306,16 +509,51 @@
       flex-shrink: 0;
     }
 
+    .virtual-card-box {
+      margin-top: 10px;
+      padding: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .vcard-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .vcard-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .vcard-number {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+    }
+
     .vnum-badge {
       display: inline-block;
-      background: rgba(16, 185, 129, 0.16);
-      color: var(--accent);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      font-size: 11px;
+      background: rgba(24, 119, 242, 0.16);
+      color: #60a5fa;
+      border: 1px solid rgba(24, 119, 242, 0.35);
+      font-size: 10px;
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 1px 6px;
       border-radius: 999px;
-      margin-left: 6px;
     }
 
     .list-row {
@@ -479,21 +717,22 @@
     .bubble {
       max-width: 78%;
       padding: 10px 12px;
-      border-radius: 12px;
+      border-radius: 16px;
       font-size: 14px;
     }
 
     .bubble.me {
       align-self: flex-end;
-      background: var(--accent);
-      color: #04130d;
-      font-weight: 500;
+      background: var(--msg-blue);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
     }
 
     .bubble.other {
       align-self: flex-start;
-      background: var(--bg-card);
+      background: var(--bg-elevated);
       border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
     }
 
     .chat-input-bar {
@@ -507,7 +746,7 @@
     .info-modal {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(0, 0, 0, 0.72);
       z-index: 50;
       display: none;
       align-items: center;
@@ -582,7 +821,7 @@
       <div class="search-box">
         <div class="search-input-wrap">
           <span>🔍</span>
-          <input id="globalSearch" type="text" placeholder="সার্চ করুন - বন্ধু বা মেসেজ খুঁজুন" />
+          <input id="globalSearch" type="text" placeholder="Search or ask" />
         </div>
       </div>
 
@@ -656,6 +895,7 @@
       addDoc,
       query,
       orderBy,
+      limit,
       onSnapshot,
       serverTimestamp,
       runTransaction
@@ -677,6 +917,9 @@
     let currentTab = "me"; // "chats" | "friends" | "discover" | "me"
     let me = null;
     let friendsCache = [];
+    let chatSummaryMap = {}; // phone -> { lastText, lastSenderPhone, lastTime, unreadCount }
+    let friendListeners = {};
+    let chatRoomListeners = {};
     let activeChatFriend = null;
     let unsubUser = null;
     let unsubMsgs = null;
@@ -731,6 +974,12 @@
       return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
     }
 
+    function formatVirtualNumber(rawNum) {
+      const n = Number(rawNum);
+      if (!Number.isFinite(n) || n <= 0) return "0000";
+      return String(Math.floor(n)).padStart(4, "0");
+    }
+
     async function getNextVirtualNumber() {
       const counterRef = doc(db, "counters", "users");
       return await runTransaction(db, async (transaction) => {
@@ -749,6 +998,29 @@
     function initials(name) {
       const parts = (name || "LC").trim().split(/\s+/);
       return ((parts[0]?.[0] || "") + (parts[1]?.[0] || parts[0]?.[1] || "")).toUpperCase() || "LC";
+    }
+
+    function formatMsgTime(ts) {
+      if (!ts || !ts.toDate) return "";
+      const d = ts.toDate();
+      const now = new Date();
+      const sameDay =
+        d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate();
+
+      if (sameDay) {
+        return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
+      const diffDays = Math.floor((now - d) / (1000 * 60 * 60 * 24));
+      if (diffDays < 7) {
+        return d.toLocaleDateString([], { weekday: "short" });
+      }
+      return d.toLocaleDateString([], { month: "short", day: "numeric" });
+    }
+
+    function getLastReadKey(friendPhone) {
+      return `lets_chat_last_read_${me?.phone || ""}_${friendPhone}`;
     }
 
     tabLogin.addEventListener("click", () => {
@@ -801,12 +1073,14 @@
           }
 
           const virtualNumber = await getNextVirtualNumber();
+          const formattedVNum = formatVirtualNumber(virtualNumber);
           const userObj = {
             name,
             virtualNumber,
-            virtualCode: "VN-" + virtualNumber,
-            chatId: "letchat_" + virtualNumber,
+            virtualCode: formattedVNum,
+            chatId: "letchat_" + formattedVNum,
             phone,
+            note: "",
             pinHash,
             friends: [],
             createdAt: new Date().toISOString()
@@ -831,6 +1105,13 @@
       }
     });
 
+    function clearFriendListeners() {
+      Object.values(friendListeners).forEach((fn) => fn && fn());
+      Object.values(chatRoomListeners).forEach((fn) => fn && fn());
+      friendListeners = {};
+      chatRoomListeners = {};
+    }
+
     function startSession(userData) {
       me = userData;
       localStorage.setItem("lets_chat_phone", userData.phone);
@@ -838,24 +1119,87 @@
       mainApp.style.display = "flex";
 
       if (unsubUser) unsubUser();
-      unsubUser = onSnapshot(doc(db, "users", userData.phone), async (snap) => {
+      unsubUser = onSnapshot(doc(db, "users", userData.phone), (snap) => {
         if (snap.exists()) {
           me = snap.data();
-          await loadFriends();
+          syncFriendsAndRooms(me.friends || []);
           renderActiveTab();
         }
       });
     }
 
-    async function loadFriends() {
-      const list = me?.friends || [];
-      const arr = [];
-      for (const p of list) {
-        const s = await getDoc(doc(db, "users", p));
-        if (s.exists()) arr.push(s.data());
-        else arr.push({ name: p, phone: p, chatId: p, virtualNumber: "-" });
-      }
-      friendsCache = arr;
+    function syncFriendsAndRooms(friendPhones) {
+      const targetSet = new Set(friendPhones);
+
+      Object.keys(friendListeners).forEach((p) => {
+        if (!targetSet.has(p)) {
+          friendListeners[p]();
+          delete friendListeners[p];
+        }
+      });
+      Object.keys(chatRoomListeners).forEach((p) => {
+        if (!targetSet.has(p)) {
+          chatRoomListeners[p]();
+          delete chatRoomListeners[p];
+        }
+      });
+
+      friendPhones.forEach((fPhone) => {
+        if (!friendListeners[fPhone]) {
+          friendListeners[fPhone] = onSnapshot(doc(db, "users", fPhone), (fSnap) => {
+            const fData = fSnap.exists()
+              ? fSnap.data()
+              : { name: fPhone, phone: fPhone, virtualNumber: 0, note: "" };
+
+            const idx = friendsCache.findIndex((x) => x.phone === fPhone);
+            if (idx >= 0) friendsCache[idx] = fData;
+            else friendsCache.push(fData);
+
+            if (currentTab === "chats" || currentTab === "friends") {
+              renderActiveTab();
+            }
+          });
+        }
+
+        if (!chatRoomListeners[fPhone]) {
+          const qRoom = query(
+            collection(db, "chats", roomId(me.phone, fPhone), "messages"),
+            orderBy("createdAt", "desc"),
+            limit(30)
+          );
+          chatRoomListeners[fPhone] = onSnapshot(qRoom, (mSnap) => {
+            if (mSnap.empty) {
+              chatSummaryMap[fPhone] = null;
+            } else {
+              const docs = mSnap.docs.map((d) => d.data());
+              const latest = docs[0];
+              const lastReadMs = Number(localStorage.getItem(getLastReadKey(fPhone)) || 0);
+              const isOpenNow = activeChatFriend && activeChatFriend.phone === fPhone;
+
+              let unreadCount = 0;
+              if (!isOpenNow) {
+                for (const msg of docs) {
+                  if (msg.senderPhone !== me.phone) {
+                    const msgMs = msg.createdAt?.toMillis ? msg.createdAt.toMillis() : Date.now();
+                    if (msgMs > lastReadMs) unreadCount++;
+                  }
+                }
+              }
+
+              chatSummaryMap[fPhone] = {
+                lastText: latest.text || "",
+                lastSenderPhone: latest.senderPhone || "",
+                lastTime: latest.createdAt || null,
+                unreadCount
+              };
+            }
+
+            if (currentTab === "chats") {
+              renderActiveTab();
+            }
+          });
+        }
+      });
     }
 
     function setTab(tab) {
@@ -878,6 +1222,23 @@
     document.getElementById("pillDiscover").addEventListener("click", () => setTab("discover"));
 
     globalSearch.addEventListener("input", () => renderActiveTab());
+
+    function openNoteEditor() {
+      showInfo(
+        "What's up? (আপনার নোট আপডেট করুন)",
+        `
+          <input id="myNoteInput" type="text" maxlength="60" value="${esc(me.note || "")}" placeholder="আজকের ভাবনা বা স্ট্যাটাস লিখুন..." style="margin-bottom:10px;" />
+          <button id="saveNoteBtn" class="btn-primary" type="button">নোট সেভ করুন</button>
+        `
+      );
+      setTimeout(() => {
+        document.getElementById("saveNoteBtn").addEventListener("click", async () => {
+          const val = document.getElementById("myNoteInput").value.trim();
+          await updateDoc(doc(db, "users", me.phone), { note: val });
+          infoModal.style.display = "none";
+        });
+      }, 30);
+    }
 
     function openAddFriendDialog() {
       showInfo(
@@ -909,7 +1270,7 @@
           await updateDoc(doc(db, "users", me.phone), { friends: arrayUnion(target) });
           await updateDoc(doc(db, "users", target), { friends: arrayUnion(me.phone) });
           infoModal.style.display = "none";
-          setTab("friends");
+          setTab("chats");
         });
       }, 30);
     }
@@ -917,9 +1278,10 @@
     document.getElementById("fabPlus").addEventListener("click", openAddFriendDialog);
     document.getElementById("btnQuickAdd").addEventListener("click", openAddFriendDialog);
     document.getElementById("btnGridMenu").addEventListener("click", () => {
+      const vNum = formatVirtualNumber(me.virtualNumber);
       showInfo(
-        "আমার ভার্চুয়াল নম্বর ও QR কোড",
-        `নাম: <b>${esc(me.name)}</b><br>ভার্চুয়াল নম্বর: <b>#${esc(me.virtualNumber ?? "-")}</b><br>ID: <b>${esc(me.chatId || me.phone)}</b><br>ফোন: <b>${esc(me.phone)}</b>`
+        "ভার্চুয়াল নম্বর ও QR কোড",
+        `নাম: <b>${esc(me.name)}</b><br>ভার্চুয়াল নম্বর: <b>${esc(vNum)}</b><br>ID: <b>${esc(me.chatId || me.phone)}</b><br>ফোন: <b>${esc(me.phone)}</b>`
       );
     });
     document.getElementById("navScan").addEventListener("click", () => {
@@ -929,42 +1291,100 @@
     function renderActiveTab() {
       if (!me) return;
       const q = globalSearch.value.trim().toLowerCase();
-      const myVNum = me.virtualNumber ?? "-";
+      const myVNum = formatVirtualNumber(me.virtualNumber);
 
       if (currentTab === "chats") {
-        const list = friendsCache.filter((f) =>
-          (f.name || "").toLowerCase().includes(q) ||
-          (f.phone || "").toLowerCase().includes(q) ||
-          String(f.virtualNumber || "").toLowerCase().includes(q)
-        );
-        contentArea.innerHTML = `
-          <div class="section-title">চ্যাটসমূহ (${list.length})</div>
-          <div class="card">
-            ${
-              list.length
-                ? list
-                    .map(
-                      (f) => `
-                  <div class="list-row" data-phone="${esc(f.phone)}">
-                    <div class="row-left">
-                      <div class="avatar-circle" style="width:40px;height:40px;font-size:14px;">${initials(f.name)}</div>
-                      <div>
-                        <div class="row-title">${esc(f.name)} <span class="vnum-badge">#${esc(f.virtualNumber ?? "-")}</span></div>
-                        <div class="row-sub">${esc(f.phone)} • ট্যাপ করে চ্যাট করুন</div>
-                      </div>
-                    </div>
-                    <span>›</span>
-                  </div>
-                `
-                    )
-                    .join("")
-                : `<div class="list-row"><div class="row-sub">কোনো চ্যাট নেই। '+' চাপ দিয়ে বন্ধু যুক্ত করুন।</div></div>`
-            }
+        const activeFriends = friendsCache.filter((f) => (me.friends || []).includes(f.phone));
+        const filtered = activeFriends.filter((f) => {
+          const last = chatSummaryMap[f.phone]?.lastText || "";
+          const fVNum = formatVirtualNumber(f.virtualNumber);
+          return (
+            (f.name || "").toLowerCase().includes(q) ||
+            (f.phone || "").toLowerCase().includes(q) ||
+            fVNum.toLowerCase().includes(q) ||
+            last.toLowerCase().includes(q)
+          );
+        });
+
+        const notesHtml = `
+          <div class="notes-strip">
+            <div class="note-item" id="myNoteCard">
+              <div class="note-bubble">${esc(me.note || "What's up?")}</div>
+              <div class="note-avatar-wrap create-ring">
+                <div class="note-avatar">${initials(me.name)}</div>
+                <div class="note-plus">+</div>
+              </div>
+              <div class="note-name">Create note</div>
+            </div>
+            ${activeFriends
+              .map(
+                (f) => `
+              <div class="note-item" data-chat-phone="${esc(f.phone)}">
+                <div class="note-bubble">${esc(f.note || formatVirtualNumber(f.virtualNumber))}</div>
+                <div class="note-avatar-wrap">
+                  <div class="note-avatar">${initials(f.name)}</div>
+                </div>
+                <div class="note-name">${esc(f.name)}</div>
+              </div>
+            `
+              )
+              .join("")}
           </div>
         `;
-        contentArea.querySelectorAll(".list-row[data-phone]").forEach((el) => {
+
+        const rowsHtml = filtered.length
+          ? filtered
+              .map((f) => {
+                const sum = chatSummaryMap[f.phone];
+                const fVNum = formatVirtualNumber(f.virtualNumber);
+                const unreadCount = sum?.unreadCount || 0;
+                let previewText = "নতুন চ্যাট শুরু করতে ট্যাপ করুন";
+                let timeLabel = "";
+
+                if (sum && sum.lastText) {
+                  if (unreadCount > 0) {
+                    previewText = unreadCount === 1 ? "1 new message" : `${unreadCount} new messages`;
+                  } else {
+                    const isMine = sum.lastSenderPhone === me.phone;
+                    previewText = isMine ? `You: ${sum.lastText}` : sum.lastText;
+                  }
+                  timeLabel = formatMsgTime(sum.lastTime);
+                }
+
+                return `
+                  <div class="msg-row" data-chat-phone="${esc(f.phone)}">
+                    <div class="msg-row-left">
+                      <div class="msg-avatar-box">
+                        ${initials(f.name)}
+                        <span class="online-dot"></span>
+                      </div>
+                      <div class="msg-meta">
+                        <div class="msg-name">
+                          <span>${esc(f.name)}</span>
+                          <span class="vnum-badge">${esc(fVNum)}</span>
+                        </div>
+                        <div class="msg-preview ${unreadCount > 0 ? "unread" : ""}">${esc(previewText)}</div>
+                      </div>
+                    </div>
+                    <div class="msg-row-right">
+                      <span class="msg-time-col">${esc(timeLabel)}</span>
+                      ${unreadCount > 0 ? `<span class="unread-badge"></span>` : ""}
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")
+          : `<div class="card"><div class="list-row"><div class="row-sub">কোনো চ্যাট পাওয়া যায়নি। '+' বাটনে চাপ দিয়ে বন্ধু যুক্ত করুন।</div></div></div>`;
+
+        contentArea.innerHTML = `
+          ${notesHtml}
+          <div class="messenger-list">${rowsHtml}</div>
+        `;
+
+        document.getElementById("myNoteCard").addEventListener("click", openNoteEditor);
+        contentArea.querySelectorAll("[data-chat-phone]").forEach((el) => {
           el.addEventListener("click", () => {
-            const friend = friendsCache.find((x) => x.phone === el.dataset.phone);
+            const friend = activeFriends.find((x) => x.phone === el.dataset.chatPhone);
             if (friend) openChatWith(friend);
           });
         });
@@ -972,11 +1392,15 @@
       }
 
       if (currentTab === "friends") {
-        const list = friendsCache.filter((f) =>
-          (f.name || "").toLowerCase().includes(q) ||
-          (f.phone || "").toLowerCase().includes(q) ||
-          String(f.virtualNumber || "").toLowerCase().includes(q)
-        );
+        const activeFriends = friendsCache.filter((f) => (me.friends || []).includes(f.phone));
+        const list = activeFriends.filter((f) => {
+          const fVNum = formatVirtualNumber(f.virtualNumber);
+          return (
+            (f.name || "").toLowerCase().includes(q) ||
+            (f.phone || "").toLowerCase().includes(q) ||
+            fVNum.toLowerCase().includes(q)
+          );
+        });
         contentArea.innerHTML = `
           <div class="section-title">বন্ধু তালিকা (${list.length})</div>
           <div class="card">
@@ -989,7 +1413,7 @@
                     <div class="row-left">
                       <div class="avatar-circle" style="width:40px;height:40px;font-size:14px;">${initials(f.name)}</div>
                       <div>
-                        <div class="row-title">${esc(f.name)} <span class="vnum-badge">#${esc(f.virtualNumber ?? "-")}</span></div>
+                        <div class="row-title">${esc(f.name)} <span class="vnum-badge">${esc(formatVirtualNumber(f.virtualNumber))}</span></div>
                         <div class="row-sub">${esc(f.phone)}</div>
                       </div>
                     </div>
@@ -1004,7 +1428,7 @@
         `;
         contentArea.querySelectorAll(".list-row[data-phone]").forEach((el) => {
           el.addEventListener("click", () => {
-            const friend = friendsCache.find((x) => x.phone === el.dataset.phone);
+            const friend = activeFriends.find((x) => x.phone === el.dataset.phone);
             if (friend) openChatWith(friend);
           });
         });
@@ -1027,10 +1451,10 @@
             </div>
             <div class="list-row" id="discQr">
               <div class="row-left">
-                <div class="row-badge">#${esc(myVNum)}</div>
+                <div class="row-badge">${esc(myVNum)}</div>
                 <div>
                   <div class="row-title">আমার ভার্চুয়াল নম্বর ও QR কোড</div>
-                  <div class="row-sub">অ্যাকাউন্ট সিরিয়াল নম্বর: #${esc(myVNum)}</div>
+                  <div class="row-sub">ভার্চুয়াল নম্বর: ${esc(myVNum)}</div>
                 </div>
               </div>
               <span>›</span>
@@ -1040,8 +1464,8 @@
         document.getElementById("discAddFriend").addEventListener("click", openAddFriendDialog);
         document.getElementById("discQr").addEventListener("click", () => {
           showInfo(
-            "আমার ভার্চুয়াল নম্বর ও QR কোড",
-            `নাম: <b>${esc(me.name)}</b><br>ভার্চুয়াল নম্বর: <b>#${esc(myVNum)}</b><br>ID: <b>${esc(me.chatId || me.phone)}</b><br>ফোন: <b>${esc(me.phone)}</b>`
+            "ভার্চুয়াল নম্বর ও QR কোড",
+            `নাম: <b>${esc(me.name)}</b><br>ভার্চুয়াল নম্বর: <b>${esc(myVNum)}</b><br>ID: <b>${esc(me.chatId || me.phone)}</b><br>ফোন: <b>${esc(me.phone)}</b>`
           );
         });
         return;
@@ -1052,11 +1476,19 @@
           <div class="profile-meta">
             <div class="avatar-circle">${initials(me.name)}</div>
             <div>
-              <div style="font-weight:700;font-size:15px;">${esc(me.name)} <span class="vnum-badge">ভার্চুয়াল #${esc(myVNum)}</span></div>
-              <div style="font-size:12px;color:var(--text-muted);">ID: ${esc(me.chatId || me.phone)} • ${esc(me.phone)}</div>
+              <div style="font-weight:700;font-size:15px;">${esc(me.name)}</div>
+              <div style="font-size:12px;color:var(--text-muted);">${esc(me.phone)}</div>
             </div>
           </div>
           <button id="btnEditName" class="icon-btn" type="button" title="নাম পরিবর্তন">✎</button>
+        </div>
+
+        <div class="virtual-card-box">
+          <div class="vcard-icon">🪪</div>
+          <div>
+            <div class="vcard-label">ভার্চুয়াল নম্বর</div>
+            <div class="vcard-number">${esc(myVNum)}</div>
+          </div>
         </div>
 
         <div class="section-title">সাধারণ</div>
@@ -1093,7 +1525,7 @@
             <div class="row-left">
               <div class="row-badge">QR</div>
               <div>
-                <div class="row-title">আমার QR কোড (#${esc(myVNum)})</div>
+                <div class="row-title">আমার QR কোড</div>
                 <div class="row-sub">বন্ধুদের সাথে শেয়ার করুন</div>
               </div>
             </div>
@@ -1171,8 +1603,8 @@
 
       document.getElementById("rowQr").addEventListener("click", () => {
         showInfo(
-          "আমার ভার্চুয়াল নম্বর ও QR কোড",
-          `নাম: <b>${esc(me.name)}</b><br>ভার্চুয়াল নম্বর: <b>#${esc(myVNum)}</b><br>ID: <b>${esc(me.chatId || me.phone)}</b><br>ফোন: <b>${esc(me.phone)}</b>`
+          "ভার্চুয়াল নম্বর ও QR কোড",
+          `নাম: <b>${esc(me.name)}</b><br>ভার্চুয়াল নম্বর: <b>${esc(myVNum)}</b><br>ID: <b>${esc(me.chatId || me.phone)}</b><br>ফোন: <b>${esc(me.phone)}</b>`
         );
       });
 
@@ -1180,7 +1612,7 @@
         row.addEventListener("click", () => {
           const k = row.dataset.info;
           if (k === "privacy") showInfo("প্রাইভেসি পলিসি", "আপনার অ্যাকাউন্ট ও চ্যাট ডাটা Firebase Firestore-এ সংরক্ষিত থাকে।");
-          if (k === "faq") showInfo("সাধারণ জিজ্ঞাসা", "+880 ফোন নম্বর ও পিন দিয়ে রেজিস্ট্রেশন করলে ক্রমিক ভার্চুয়াল নম্বর (#1, #2...) দেওয়া হয়।");
+          if (k === "faq") showInfo("সাধারণ জিজ্ঞাসা", "+880 ফোন নম্বর ও পিন দিয়ে রেজিস্ট্রেশন করলে 0001, 0002... এভাবে ভার্চুয়াল নম্বর দেওয়া হয়।");
           if (k === "about") showInfo("অ্যাবাউট Let's Chat", "Let's Chat — রিয়েল-টাইম মেসেজিং অ্যাপ্লিকেশন।");
           if (k === "website") showInfo("ওয়েবসাইট", "https://mdsohanmia3373-del.github.io/");
         });
@@ -1189,8 +1621,11 @@
       document.getElementById("rowLogout").addEventListener("click", () => {
         if (unsubUser) unsubUser();
         if (unsubMsgs) unsubMsgs();
+        clearFriendListeners();
         localStorage.removeItem("lets_chat_phone");
         me = null;
+        friendsCache = [];
+        chatSummaryMap = {};
         mainApp.style.display = "none";
         authScreen.style.display = "flex";
       });
@@ -1198,8 +1633,14 @@
 
     function openChatWith(friend) {
       activeChatFriend = friend;
-      const fVNum = friend.virtualNumber ?? "-";
-      modalFriendName.textContent = `${friend.name} (#${fVNum})`;
+      localStorage.setItem(getLastReadKey(friend.phone), String(Date.now()));
+      if (chatSummaryMap[friend.phone]) {
+        chatSummaryMap[friend.phone].unreadCount = 0;
+      }
+      if (currentTab === "chats") renderActiveTab();
+
+      const fVNum = formatVirtualNumber(friend.virtualNumber);
+      modalFriendName.textContent = `${friend.name} (${fVNum})`;
       modalFriendPhone.textContent = friend.phone;
       chatModal.style.display = "flex";
       chatTextInput.focus();
@@ -1217,13 +1658,18 @@
           chatMessages.appendChild(div);
         });
         chatMessages.scrollTop = chatMessages.scrollHeight;
+        localStorage.setItem(getLastReadKey(friend.phone), String(Date.now()));
       });
     }
 
     document.getElementById("closeChatModal").addEventListener("click", () => {
+      if (activeChatFriend) {
+        localStorage.setItem(getLastReadKey(activeChatFriend.phone), String(Date.now()));
+      }
       if (unsubMsgs) unsubMsgs();
       activeChatFriend = null;
       chatModal.style.display = "none";
+      if (currentTab === "chats") renderActiveTab();
     });
 
     chatSendForm.addEventListener("submit", async (e) => {
