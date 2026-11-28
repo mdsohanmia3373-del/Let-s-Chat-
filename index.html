@@ -1,111 +1,103 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Let's Chat</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#222;max-width:500px;margin:auto}
-header{background:#fff;padding:18px;position:sticky;top:0;z-index:2}
-header h2{margin:0;color:#08a86b}
-.search{margin-top:15px;width:100%;padding:13px;border:0;border-radius:25px;background:#f0f2f5;font-size:16px}
-.tabs{display:flex;background:white;padding:10px;gap:8px}
-.tabs button{flex:1;border:0;padding:12px;border-radius:20px;background:#f0f2f5}
-.tabs button.active{background:#08a86b;color:white}
-#content{min-height:75vh;padding-bottom:90px}
-.item{display:flex;align-items:center;padding:14px;background:white;border-bottom:1px solid #eee;gap:12px}
-.avatar{width:52px;height:52px;border-radius:50%;background:#d8f4e8;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
-.info{flex:1;min-width:0}
-.info b{display:block;margin-bottom:6px}
-.info small{color:#777}
-.top{display:flex;justify-content:space-between;align-items:center}
-nav{position:fixed;bottom:0;left:0;right:0;max-width:500px;margin:auto;background:white;display:flex;border-top:1px solid #ddd}
-nav button{flex:1;border:0;background:white;padding:14px 3px;color:#777;font-size:13px}
-nav button.active{color:#08a86b;font-weight:bold}
-nav span{display:block;font-size:22px;margin-bottom:4px}
-.fab{position:fixed;bottom:85px;right:max(20px,calc((100vw - 500px)/2 + 20px));background:#08a86b;color:white;border:0;border-radius:50%;width:56px;height:56px;font-size:28px}
-.empty{text-align:center;padding:60px 20px;color:#777}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Let's Chat</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#222;max-width:500px;margin:auto}
+    header{background:#fff;padding:18px;position:sticky;top:0;z-index:2}
+    header h2{margin:0;color:#08a86b}
+    .search{margin-top:15px;width:100%;padding:13px;border:0;border-radius:25px;background:#f0f2f5;font-size:16px}
+    .tabs{display:flex;background:white;padding:10px;gap:8px}
+    .tabs button{flex:1;border:0;padding:12px;border-radius:20px;background:#f0f2f5}
+    .tabs button.active{background:#08a86b;color:white}
+    #content{min-height:75vh;padding-bottom:90px}
+    .item{display:flex;align-items:center;padding:14px;background:white;border-bottom:1px solid #eee;gap:12px}
+    .avatar{width:52px;height:52px;border-radius:50%;background:#d8f4e8;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+    .info{flex:1;min-width:0}
+    .info b{display:block;margin-bottom:6px}
+    .info small{color:#777}
+    .top{display:flex;justify-content:space-between;align-items:center}
+    nav{position:fixed;bottom:0;left:0;right:0;max-width:500px;margin:auto;background:white;display:flex;border-top:1px solid #ddd}
+    nav button{flex:1;border:0;background:white;padding:14px 3px;color:#777;font-size:13px}
+    nav button.active{color:#08a86b;font-weight:bold}
+    nav span{display:block;font-size:22px;margin-bottom:4px}
+    .fab{position:fixed;bottom:85px;right:max(20px,calc((100vw - 500px)/2 + 20px));background:#08a86b;color:white;border:0;border-radius:50%;width:56px;height:56px;font-size:28px}
+    .empty{text-align:center;padding:60px 20px;color:#777}
+  </style>
 </head>
 <body>
+  <header>
+    <h2>💬 Let's Chat</h2>
+    <input id="search" class="search" placeholder="বন্ধু বা মেসেজ খুঁজুন">
+  </header>
 
-<header>
-<h2>💬 Let's Chat</h2>
-<input id="search" class="search" placeholder="বন্ধু বা মেসেজ খুঁজুন">
-</header>
+  <div class="tabs">
+    <button class="active" onclick="showTab('chats',this)">Chats</button>
+    <button onclick="showTab('friends',this)">Friends</button>
+    <button onclick="showTab('discover',this)">Discover</button>
+  </div>
 
-<div class="tabs">
-<button class="active" onclick="showTab('chats',this)">Chats</button>
-<button onclick="showTab('friends',this)">Friends</button>
-<button onclick="showTab('discover',this)">Discover</button>
-</div>
+  <main id="content"></main>
 
-<main id="content"></main>
+  <button class="fab" onclick="addFriend()">+</button>
 
-<button class="fab" onclick="addFriend()">+</button>
+  <nav>
+    <button class="active" onclick="showTab('chats',this)"><span>💬</span>Chats</button>
+    <button onclick="showTab('friends',this)"><span>👥</span>Friends</button>
+    <button onclick="showTab('discover',this)"><span>🌐</span>Discover</button>
+    <button onclick="showTab('profile',this)"><span>👤</span>Me</button>
+  </nav>
 
-<nav>
-<button class="active" onclick="showTab('chats',this)"><span>💬</span>Chats</button>
-<button onclick="showTab('friends',this)"><span>👥</span>Friends</button>
-<button onclick="showTab('discover',this)"><span>🌐</span>Discover</button>
-<button onclick="showTab('profile',this)"><span>👤</span>Me</button>
-</nav>
+  <script>
+    const demo = [
+      {name:"Rahim",msg:"Hello! কেমন আছো?",emoji:"🙂"},
+      {name:"Karim",msg:"একটি মেসেজ পাঠাও",emoji:"😎"},
+      {name:"Sadia",msg:"Hi 👋",emoji:"🌸"},
+      {name:"Tanvir",msg:"আসসালামু আলাইকুম",emoji:"😊"}
+    ];
 
-<script>
-const demo=[
-{name:"Rahim",msg:"Hello! কেমন আছো?",emoji:"🙂"},
-{name:"Karim",msg:"একটি মেসেজ পাঠাও",emoji:"😎"},
-{name:"Sadia",msg:"Hi 👋",emoji:"🌸"},
-{name:"Tanvir",msg:"আসসালামু আলাইকুম",emoji:"😊"}
-];
+    let tab = "chats";
 
-let tab="chats";
+    function showTab(t, btn){
+      tab = t;
+      document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("active"));
+      document.querySelectorAll("nav button").forEach(x => x.classList.remove("active"));
+      if(btn) btn.classList.add("active");
+      render();
+    }
 
-function showTab(t,btn){
-tab=t;
-document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
-document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
-if(btn)btn.classList.add("active");
-render();
-}
+    function render(){
+      const c = document.getElementById("content");
+      const q = document.getElementById("search").value.toLowerCase();
 
-function render(){
-const c=document.getElementById("content");
-const q=document.getElementById("search").value.toLowerCase();
+      if(tab === "chats"){
+        c.innerHTML = demo
+          .filter(x => x.name.toLowerCase().includes(q) || x.msg.toLowerCase().includes(q))
+          .map(x => `<div class="item" onclick="openChat('${x.name}')"><div class="avatar">${x.emoji}</div><div class="info"><b>${x.name}</b><small>${x.msg}</small></div></div>`)
+          .join("") || '<div class="empty">কোনো চ্যাট পাওয়া যায়নি</div>';
+      } else if(tab === "friends"){
+        c.innerHTML = '<div class="empty"><h3>👥 Friends</h3><p>এখানে তোমার বন্ধুদের তালিকা থাকবে</p><button onclick="addFriend()">বন্ধু যোগ করুন +</button></div>';
+      } else if(tab === "discover"){
+        c.innerHTML = '<div class="empty"><h3>🌐 Discover</h3><p>Discover-এর নতুন সুবিধা পরে যোগ হবে।</p></div>';
+      } else {
+        c.innerHTML = '<div class="empty"><h3>👤 My Profile</h3><p>Let\'s Chat</p><p>প্রোফাইল সেটিং পরে যোগ হবে</p></div>';
+      }
+    }
 
-if(tab==="chats"){
-c.innerHTML=demo.filter(x=>x.name.toLowerCase().includes(q))
-.map(x=>`<div class="item" onclick="openChat('${x.name}')">
-<div class="avatar">${x.emoji}</div>
-<div class="info"><b>${x.name}</b><small>${x.msg}</small></div>
-</div>`).join("")||'<div class="empty">কোনো চ্যাট পাওয়া যায়নি</div>';
-}
+    function addFriend(){
+      let name = prompt("বন্ধুর Username লিখুন:");
+      if(name) alert("Friend request-এর ব্যবস্থা সার্ভার যুক্ত হলে চালু হবে।");
+    }
 
-else if(tab==="friends"){
-c.innerHTML='<div class="empty"><h3>👥 Friends</h3><p>এখানে তোমার বন্ধুদের তালিকা থাকবে</p><button onclick="addFriend()">বন্ধু যোগ করুন +</button></div>';
-}
+    function openChat(name){
+      alert(name + " এর চ্যাট। আসল মেসেজিং পরে সার্ভার যুক্ত করে চালু হবে।");
+    }
 
-else if(tab==="discover"){
-c.innerHTML='<div class="empty"><h3>🌐 Discover</h3><p>Discover-এর নতুন সুবিধা পরে যোগ হবে।</p></div>';
-}
-
-else{
-c.innerHTML='<div class="empty"><h3>👤 My Profile</h3><p>Let's Chat</p><p>প্রোফাইল সেটিং পরে যোগ হবে</p></div>';
-}
-}
-
-function addFriend(){
-let name=prompt("বন্ধুর Username লিখুন:");
-if(name)alert("Friend request-এর ব্যবস্থা সার্ভার যুক্ত হলে চালু হবে।");
-}
-
-function openChat(name){
-alert(name+" এর চ্যাট। আসল মেসেজিং পরে সার্ভার যুক্ত করে চালু হবে।");
-}
-
-document.getElementById("search").addEventListener("input",render);
-render();
-</script>
+    document.getElementById("search").addEventListener("input", render);
+    render();
+  </script>
 </body>
 </html>
