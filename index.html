@@ -1,0 +1,2153 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Let's Chat</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#09090b',
+            carbon: '#111114',
+            graphite: '#18181c',
+            crimson: '#e11d48',
+            ruby: '#f43f5e',
+          },
+          boxShadow: {
+            redGlow: '0 0 24px rgba(225, 29, 72, 0.28)',
+            cardSharp: '0 10px 30px rgba(0, 0, 0, 0.65)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base Reset & Smooth Scrollbars */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #e11d48;
+    }
+
+    /* Dark charcoal inputs with red focus ring */
+    .dark-input {
+      background-color: #141418;
+      border: 1px solid #27272a;
+      color: #f4f4f5;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .dark-input:focus {
+      outline: none;
+      border-color: #e11d48;
+      background-color: #18181d;
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.2);
+    }
+    .dark-input::placeholder {
+      color: #71717a;
+    }
+
+    /* Subtle animations */
+    @keyframes pulseCrimson {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
+    }
+    .pulse-crimson {
+      animation: pulseCrimson 2.2s infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .pop-in {
+      animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Feed vertical snap container */
+    .feed-snap-container {
+      scroll-snap-type: y mandatory;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .feed-snap-container::-webkit-scrollbar {
+      display: none;
+    }
+    .feed-slide {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-zinc-100 min-h-screen selection:bg-rose-600 selection:text-white">
+
+  <!-- Toast / Status Banner Notification -->
+  <div id="toastHost" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Recipient Gift Recognition Banner (Celebratory Reward Overlay) -->
+  <div id="giftRecognitionBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[115] w-[92%] max-w-md">
+    <div class="bg-gradient-to-r from-[#19090e] via-[#141418] to-[#19090e] border border-rose-500/50 rounded-2xl p-3.5 shadow-redGlow flex items-center gap-3 pop-in">
+      <div id="giftRecIconBox" class="w-12 h-12 rounded-xl bg-rose-600/20 border border-rose-500/40 flex items-center justify-center shrink-0"></div>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-rose-400">Gift Received • Recognition</span>
+          <span id="giftRecComboBadge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-rose-600/30 text-rose-200 font-semibold"></span>
+        </div>
+        <p id="giftRecTitle" class="text-sm font-bold text-white truncate mt-0.5"></p>
+        <p id="giftRecSubtitle" class="text-xs text-zinc-300 truncate"></p>
+      </div>
+      <button onclick="dismissGiftRecognition()" aria-label="Close recognition" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/10 transition">
+        <!-- Close SVG -->
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. REAL APP SECURITY LOCK OVERLAY (PIN / PASSCODE LOCK)               -->
+  <!-- ===================================================================== -->
+  <div id="appLockOverlay" class="hidden fixed inset-0 z-[130] bg-[#09090b]/98 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-carbon border border-rose-500/30 rounded-3xl p-6 shadow-cardSharp text-center pop-in">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-600/15 border border-rose-500/40 flex items-center justify-center text-rose-500 mb-4 pulse-crimson">
+        <!-- Shield Lock SVG -->
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+      <h2 class="text-xl font-bold text-white tracking-tight">App Security Locked</h2>
+      <p class="text-xs text-zinc-400 mt-1.5">Enter your account PIN / Passcode to unlock <span class="text-rose-400 font-semibold">Let's Chat</span>.</p>
+
+      <form id="unlockForm" onsubmit="handleUnlockApp(event)" class="mt-5 space-y-4 text-left">
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">Security PIN / Password</label>
+          <input
+            id="unlockPinInput"
+            type="password"
+            required
+            placeholder="Enter your PIN or password"
+            class="dark-input w-full rounded-xl px-4 py-3 text-sm"
+          />
+          <p id="unlockErrorMsg" class="hidden text-xs text-rose-400 mt-1.5"></p>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-semibold text-sm shadow-redGlow transition active:scale-[0.99]">
+          Unlock App
+        </button>
+      </form>
+
+      <div class="mt-4 pt-3 border-t border-zinc-800/80 flex items-center justify-between text-[11px] text-zinc-400">
+        <span>Active Protection: <strong class="text-emerald-400">ON</strong></span>
+        <button type="button" onclick="hintCurrentPin()" class="text-rose-400 hover:underline font-medium">Show PIN Hint</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. AUTH SCREEN: PREMIUM DARK LOGIN / SIGNUP + MANDATORY PHONE VERIFY  -->
+  <!-- ===================================================================== -->
+  <div id="authScreen" class="min-h-screen w-full bg-[radial-gradient(ellipse_at_top,#2a0812_0%,#09090b_55%,#09090b_100%)] flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-carbon/95 border border-zinc-800/90 rounded-3xl p-6 sm:p-7 shadow-cardSharp pop-in">
+
+      <!-- Brand Header -->
+      <div class="flex items-center gap-3.5 mb-2">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-600 to-red-700 flex items-center justify-center shadow-redGlow shrink-0">
+          <!-- Crisp Chat Emblem SVG -->
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8m-8 4h5m7-2a8 8 0 11-16 0 8 8 0 0116 0zm-4.5 6.8L19 21l-1.3-3.5" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-2xl font-extrabold tracking-tight text-white">Let's Chat</h1>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-rose-600/20 text-rose-400 border border-rose-500/30">Pro</span>
+          </div>
+          <p class="text-xs text-zinc-400 mt-0.5">Sign in or create an account with your +880 phone number</p>
+        </div>
+      </div>
+
+      <!-- Log In / Sign Up Switcher -->
+      <div id="authTabsContainer" class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[#0d0d10] border border-zinc-800/80 my-5">
+        <button
+          id="tabLoginBtn"
+          type="button"
+          onclick="switchAuthMode('login')"
+          class="py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-redGlow transition"
+        >
+          Log In
+        </button>
+        <button
+          id="tabSignupBtn"
+          type="button"
+          onclick="switchAuthMode('signup')"
+          class="py-2.5 rounded-xl text-sm font-semibold text-zinc-400 hover:text-white transition"
+        >
+          Sign Up
+        </button>
+      </div>
+
+      <!-- Login / Sign Up Form -->
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <!-- Name field only visible in Sign Up -->
+        <div id="signupNameGroup" class="hidden">
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">Display Name</label>
+          <input
+            id="authNameInput"
+            type="text"
+            placeholder="e.g. Ariyan Rahman"
+            class="dark-input w-full rounded-xl px-4 py-3 text-sm"
+          />
+        </div>
+
+        <!-- +880 Phone Number -->
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">Phone Number (+880)</label>
+          <div class="flex items-center gap-2">
+            <div class="px-3.5 py-3 rounded-xl bg-[#141418] border border-zinc-800 text-sm font-semibold text-rose-400 select-none shrink-0">
+              +880
+            </div>
+            <input
+              id="authPhoneInput"
+              type="tel"
+              required
+              value="1602419780"
+              placeholder="1XXXXXXXXX"
+              class="dark-input flex-1 min-w-0 rounded-xl px-4 py-3 text-sm font-medium tracking-wide"
+            />
+          </div>
+        </div>
+
+        <!-- Password / PIN -->
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">Password / PIN (min 6 characters)</label>
+          <input
+            id="authPasswordInput"
+            type="password"
+            required
+            minlength="6"
+            placeholder="••••••••"
+            class="dark-input w-full rounded-xl px-4 py-3 text-sm"
+          />
+        </div>
+
+        <!-- Primary Auth Action -->
+        <button
+          id="authSubmitBtn"
+          type="submit"
+          class="w-full py-3.5 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-bold text-sm shadow-redGlow transition active:scale-[0.99]"
+        >
+          Log In
+        </button>
+
+        <!-- Forgot Password Trigger -->
+        <button
+          type="button"
+          onclick="openForgotPasswordModal()"
+          class="w-full py-3 rounded-xl bg-[#141418] hover:bg-[#1a1a20] border border-zinc-800 text-zinc-200 font-semibold text-xs sm:text-sm transition"
+        >
+          Forgot Password? (Phone Verification Required)
+        </button>
+
+        <!-- Status Line -->
+        <div id="authStatusText" class="min-h-[18px] text-xs font-medium text-rose-400 text-center"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. MAIN APPLICATION SHELL (CLEAN NAVIGATION, NO SEARCH/EXTRA TABS)   -->
+  <!-- ===================================================================== -->
+  <div id="mainAppShell" class="hidden min-h-screen flex flex-col bg-obsidian text-zinc-100">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-30 bg-[#09090b]/90 backdrop-blur-lg border-b border-zinc-800/80">
+      <div class="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+        <!-- Brand + Active User Badge -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-rose-600 to-red-700 flex items-center justify-center shadow-redGlow shrink-0">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8m-8 4h5m7-2a8 8 0 11-16 0 8 8 0 0116 0z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-sm sm:text-base tracking-tight text-white truncate">Let's Chat</span>
+              <span id="headerVirtualId" class="text-[11px] font-mono px-1.5 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300">0001</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Quick Indicators: Hard XP / Level & Lock Trigger -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            onclick="openChallengeModal()"
+            class="px-2.5 py-1.5 rounded-xl bg-[#141418] hover:bg-[#1c1c22] border border-rose-500/30 flex items-center gap-1.5 text-xs font-semibold transition"
+            title="Hard XP & Level Challenges"
+          >
+            <span class="text-rose-400">Lv.<span id="headerLevelNum">1</span></span>
+            <span class="text-zinc-600">•</span>
+            <span class="text-white"><span id="headerXpNum">0</span> XP</span>
+          </button>
+
+          <button
+            onclick="lockAppNow()"
+            class="p-2 rounded-xl bg-[#141418] hover:bg-[#1c1c22] border border-zinc-800 text-zinc-300 hover:text-rose-400 transition"
+            title="Lock App Now"
+            aria-label="Lock App Now"
+          >
+            <!-- Lock Icon -->
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Viewport -->
+    <main class="flex-1 w-full max-w-4xl mx-auto pb-20">
+
+      <!-- ==================== VIEW A: CHATS & STORIES ==================== -->
+      <section id="viewChats" class="px-4 py-4 space-y-5">
+
+        <!-- Stories Row (With Create Story supporting Photo, Video & Text) -->
+        <div class="bg-carbon border border-zinc-800/80 rounded-2xl p-3.5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Stories</h2>
+            <button
+              onclick="openCreateStoryModal()"
+              class="text-xs font-semibold text-rose-400 hover:text-rose-300 flex items-center gap-1 transition"
+            >
+              <!-- Plus SVG -->
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Create Story
+            </button>
+          </div>
+
+          <div id="storiesListContainer" class="flex items-start gap-3.5 overflow-x-auto pb-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Direct Conversations List (Clean, no search bar or extra top tabs) -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Messages</h2>
+            <span id="chatCountBadge" class="text-[11px] text-zinc-500"></span>
+          </div>
+          <div id="chatThreadsContainer" class="space-y-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Active Chat Drawer/Box inside Chats View -->
+        <div id="activeChatPanel" class="hidden bg-carbon border border-rose-500/30 rounded-2xl p-4 shadow-cardSharp space-y-3 pop-in">
+          <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+            <div class="flex items-center gap-2.5">
+              <div id="activeChatAvatar" class="w-9 h-9 rounded-full bg-rose-600/20 border border-rose-500/40 flex items-center justify-center text-xs font-bold text-rose-300"></div>
+              <div>
+                <p id="activeChatName" class="text-sm font-bold text-white"></p>
+                <p id="activeChatMeta" class="text-[11px] text-zinc-400"></p>
+              </div>
+            </div>
+            <button onclick="closeActiveChat()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div id="activeChatMessages" class="max-h-56 overflow-y-auto space-y-2 pr-1"></div>
+
+          <form onsubmit="sendChatMessage(event)" class="flex items-center gap-2 pt-1">
+            <input
+              id="chatMessageInput"
+              type="text"
+              required
+              placeholder="Write a message..."
+              class="dark-input flex-1 min-w-0 rounded-xl px-3.5 py-2.5 text-sm"
+            />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition shrink-0">
+              Send
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW B: FRIENDS (ONLY FRIEND LIST) ======== -->
+      <section id="viewFriends" class="hidden px-4 py-4 space-y-4">
+        <div class="flex items-center justify-between bg-carbon border border-zinc-800/80 rounded-2xl px-4 py-3">
+          <div>
+            <h2 class="text-base font-bold text-white">Friends</h2>
+            <p class="text-xs text-zinc-400 mt-0.5">
+              Friend XP Cap: <span id="friendXpCapText" class="text-rose-400 font-semibold">0 / 60 XP</span>
+            </p>
+          </div>
+          <button
+            onclick="addSuggestedFriend()"
+            class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white text-xs font-bold shadow-redGlow transition flex items-center gap-1.5"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Add Friend
+          </button>
+        </div>
+
+        <!-- Strictly ONLY the friend list -->
+        <div id="friendsListContainer" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- ==================== VIEW C: VIDEO FEED (NO 30m LIVE / NO TAP FOR SOUND) -->
+      <section id="viewFeed" class="hidden">
+        <div class="max-w-md mx-auto relative">
+          <!-- Top Feed Bar: Following / For You / Live Gifts (Opens Live Ranking List) -->
+          <div class="sticky top-14 z-20 bg-[#09090b]/90 backdrop-blur-md border-b border-zinc-800/80 px-3 py-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button id="feedTabFollowing" onclick="setFeedFilter('following')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-zinc-400 hover:text-white transition">
+                Following
+              </button>
+              <button id="feedTabForYou" onclick="setFeedFilter('foryou')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600/20 text-rose-400 border border-rose-500/30 transition">
+                For You
+              </button>
+            </div>
+
+            <!-- Live Gifts Button -> Opens Live Ranking List Modal/Sheet -->
+            <button
+              onclick="openLiveRankingModal()"
+              class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white text-xs font-bold shadow-redGlow flex items-center gap-1.5 transition"
+            >
+              <!-- Trophy / Crown SVG -->
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 3h14M9 3v4a3 3 0 006 0V3M6 7H4a2 2 0 000 4h2m12-4h2a2 2 0 010 4h-2M8 21h8m-4-4v4m0-4a5 5 0 01-5-5V7h10v5a5 5 0 01-5 5z" />
+              </svg>
+              Live Gifts
+            </button>
+          </div>
+
+          <!-- Vertical Feed Container (Extra bottom padding so icons never clip) -->
+          <div id="videoFeedContainer" class="feed-snap-container h-[calc(100vh-12.5rem)] min-h-[540px] pb-6">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW D: ME (PROFILE) & MORE SECTION ====== -->
+      <section id="viewMe" class="hidden px-4 py-4 space-y-4">
+
+        <!-- Clean Live Account Card (No stray '+' buttons) -->
+        <div class="bg-carbon border border-zinc-800/90 rounded-3xl p-5 shadow-cardSharp">
+          <div class="flex items-center gap-4">
+            <div id="profileAvatarBox" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-600 to-red-800 border border-rose-400/40 flex items-center justify-center text-xl font-extrabold text-white shadow-redGlow shrink-0">
+              AC
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 id="profileDisplayName" class="text-lg font-extrabold text-white truncate">Account User</h2>
+                <span id="profileVirtualIdBadge" class="text-xs font-mono px-2 py-0.5 rounded-lg bg-rose-600/20 border border-rose-500/40 text-rose-300 font-bold">0001</span>
+              </div>
+              <p id="profilePhoneText" class="text-xs text-zinc-400 mt-0.5">+880 1602419780</p>
+              <div class="flex items-center gap-3 mt-2 text-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-[#141418] border border-zinc-800 font-semibold text-rose-400">
+                  Level <span id="profileLevelVal">1</span>
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-[#141418] border border-zinc-800 font-semibold text-white">
+                  <span id="profileXpVal">0</span> XP
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-[#141418] border border-zinc-800 font-semibold text-amber-300">
+                  <span id="profileGiftsSentVal">0</span> Sent
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hard XP Escalating Challenge Bar -->
+          <div class="mt-4 pt-4 border-t border-zinc-800/80">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-semibold text-zinc-300">Hard XP Target (Top 30% Tier)</span>
+              <span id="profileXpTargetLabel" class="font-mono text-rose-400 font-bold">0 / 250 XP</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[#0d0d10] border border-zinc-800 overflow-hidden">
+              <div id="profileXpBarFill" class="h-full bg-gradient-to-r from-rose-600 to-red-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center justify-between mt-2.5 gap-2">
+              <span id="profileStreakInfo" class="text-[11px] text-zinc-400">Streak: 0 • Friend XP Cap: 0/60</span>
+              <button
+                onclick="openChallengeModal()"
+                class="px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-bold transition"
+              >
+                XP Challenges
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real App Security Card -->
+        <div class="bg-carbon border border-zinc-800/90 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-white">App Security</span>
+              <span id="securityStatusPill" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">Off</span>
+            </div>
+            <p class="text-xs text-zinc-400 mt-0.5">Require PIN / Password lock when locking or reopening Let's Chat.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              id="testLockBtn"
+              onclick="lockAppNow()"
+              class="hidden px-2.5 py-1.5 rounded-xl bg-[#141418] hover:bg-[#1e1e24] border border-zinc-700 text-xs font-semibold text-rose-400 transition"
+            >
+              Lock Now
+            </button>
+            <button
+              id="appSecurityToggleBtn"
+              type="button"
+              onclick="toggleAppSecurity()"
+              class="w-12 h-7 rounded-full bg-zinc-800 border border-zinc-700 p-1 transition flex items-center"
+              aria-label="Toggle App Security"
+            >
+              <span id="appSecurityKnob" class="w-5 h-5 rounded-full bg-zinc-400 transition-transform"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- MORE Section (Privacy Policy, FAQ, About, Website, Log Out) -->
+        <div class="bg-carbon border border-zinc-800/90 rounded-2xl p-4 space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400 px-1 mb-2">MORE</h3>
+
+          <button onclick="openMoreInfoModal('privacy')" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl bg-[#141418] hover:bg-[#1a1a20] border border-zinc-800/70 text-left transition">
+            <span class="text-sm font-semibold text-zinc-200">Privacy Policy</span>
+            <svg class="w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          <button onclick="openMoreInfoModal('faq')" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl bg-[#141418] hover:bg-[#1a1a20] border border-zinc-800/70 text-left transition">
+            <span class="text-sm font-semibold text-zinc-200">FAQ</span>
+            <svg class="w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          <button onclick="openMoreInfoModal('about')" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl bg-[#141418] hover:bg-[#1a1a20] border border-zinc-800/70 text-left transition">
+            <span class="text-sm font-semibold text-zinc-200">About</span>
+            <svg class="w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          <button onclick="openMoreInfoModal('website')" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl bg-[#141418] hover:bg-[#1a1a20] border border-zinc-800/70 text-left transition">
+            <span class="text-sm font-semibold text-zinc-200">Website</span>
+            <svg class="w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          <button onclick="handleLogout()" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl bg-rose-950/30 hover:bg-rose-900/40 border border-rose-500/30 text-left transition mt-1">
+            <span class="text-sm font-bold text-rose-400">Log Out</span>
+            <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Clean Bottom Navigation Bar (Chats, Friends, Feed, Me) -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#09090b]/95 backdrop-blur-xl border-t border-zinc-800/90">
+      <div class="max-w-4xl mx-auto grid grid-cols-4 h-16 px-2">
+        <button id="navChats" onclick="switchMainTab('chats')" class="nav-item flex flex-col items-center justify-center gap-1 text-rose-500 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          </svg>
+          <span class="text-[11px] font-bold">Chats</span>
+        </button>
+
+        <button id="navFriends" onclick="switchMainTab('friends')" class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span class="text-[11px] font-semibold">Friends</span>
+        </button>
+
+        <button id="navFeed" onclick="switchMainTab('feed')" class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="text-[11px] font-semibold">Feed</span>
+        </button>
+
+        <button id="navMe" onclick="switchMainTab('me')" class="nav-item flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          <span class="text-[11px] font-semibold">Me</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. MODALS & SHEETS (FORGOT PASSWORD, STORY, COMMENTS, GIFTS, RANKING) -->
+  <!-- ===================================================================== -->
+
+  <!-- Modal: Mandatory Phone Verification Forgot / Reset Password -->
+  <div id="forgotPasswordModal" class="hidden fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-carbon border border-zinc-800 rounded-3xl p-6 shadow-cardSharp pop-in">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-white">Reset Password</h3>
+          <p class="text-xs text-zinc-400">Phone number verification is required before resetting.</p>
+        </div>
+        <button onclick="closeForgotPasswordModal()" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="handleResetPasswordSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">Registered Phone (+880)</label>
+          <div class="flex gap-2">
+            <input id="resetPhoneInput" type="tel" required placeholder="1602419780" class="dark-input flex-1 min-w-0 rounded-xl px-3.5 py-2.5 text-sm" />
+            <button type="button" onclick="sendResetVerificationCode()" class="px-3.5 py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-bold shrink-0 transition">
+              Send Code
+            </button>
+          </div>
+          <p id="demoResetCodeBox" class="hidden text-xs text-emerald-400 font-mono mt-1.5 bg-emerald-950/30 border border-emerald-500/30 rounded-lg px-3 py-1.5"></p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">Verification Code</label>
+          <input id="resetCodeInput" type="text" required placeholder="Enter 6-digit code" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm font-mono" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">New Password / PIN (min 6 chars)</label>
+          <input id="resetNewPasswordInput" type="password" required minlength="6" placeholder="New strong password" class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+
+        <p id="resetErrorText" class="hidden text-xs text-rose-400"></p>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-bold text-sm shadow-redGlow transition">
+          Verify & Set New Password
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Create Story (Photo, Video, Text) -->
+  <div id="createStoryModal" class="hidden fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-carbon border border-zinc-800 rounded-3xl p-6 shadow-cardSharp pop-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-white">Create Story</h3>
+        <button onclick="closeCreateStoryModal()" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="handlePublishStory(event)" class="space-y-4">
+        <!-- Story Format Selector: Photo / Video / Text -->
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">Story Type</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="storyTypePhoto" onclick="setStoryType('photo')" class="py-2 rounded-xl text-xs font-bold bg-rose-600 text-white">Photo</button>
+            <button type="button" id="storyTypeVideo" onclick="setStoryType('video')" class="py-2 rounded-xl text-xs font-bold bg-[#141418] text-zinc-400 border border-zinc-800">Video</button>
+            <button type="button" id="storyTypeText" onclick="setStoryType('text')" class="py-2 rounded-xl text-xs font-bold bg-[#141418] text-zinc-400 border border-zinc-800">Text</button>
+          </div>
+        </div>
+
+        <!-- Optional Video File Upload for Video Story -->
+        <div id="storyVideoUploadBox" class="hidden">
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">Upload Video Clip (optional preview)</label>
+          <input id="storyVideoFileInput" type="file" accept="video/*" onchange="handleStoryVideoFileChange(event)" class="dark-input w-full rounded-xl px-3 py-2 text-xs" />
+          <p class="text-[11px] text-zinc-500 mt-1">If no file is chosen, a high-contrast Let's Chat video story preview is generated.</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">Caption / Story Text</label>
+          <input id="storyCaptionInput" type="text" required placeholder="Share a moment, video clip, or status..." class="dark-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-bold text-sm shadow-redGlow transition">
+          Publish Story
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Story Viewer -->
+  <div id="storyViewerModal" class="hidden fixed inset-0 z-[110] bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-carbon border border-zinc-800 rounded-3xl overflow-hidden shadow-cardSharp pop-in">
+      <div class="p-4 flex items-center justify-between border-b border-zinc-800/80">
+        <div>
+          <p id="viewerStoryAuthor" class="text-sm font-bold text-white"></p>
+          <p id="viewerStoryMeta" class="text-[11px] text-rose-400"></p>
+        </div>
+        <button onclick="closeStoryViewer()" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="viewerStoryMedia" class="h-72 bg-[#0d0d10] flex items-center justify-center p-5 text-center"></div>
+      <div class="p-4 bg-[#111114]">
+        <p id="viewerStoryCaption" class="text-sm text-zinc-200"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Feed Comments Drawer/Modal -->
+  <div id="commentsModal" class="hidden fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md bg-carbon border border-zinc-800 rounded-t-3xl sm:rounded-3xl p-5 shadow-cardSharp pop-in">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
+        <h3 class="text-base font-bold text-white">Comments</h3>
+        <button onclick="closeCommentsModal()" class="p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="commentsListBox" class="max-h-60 overflow-y-auto space-y-2.5 my-3 pr-1"></div>
+      <form onsubmit="handleAddComment(event)" class="flex gap-2">
+        <input id="commentInput" type="text" required placeholder="Add a comment..." class="dark-input flex-1 min-w-0 rounded-xl px-3.5 py-2.5 text-sm" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">Post</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Premium Gifts Selector (Rose Gift, Heart Gift, Royal Crown, Diamond Gift) -->
+  <div id="giftModal" class="hidden fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md bg-carbon border border-rose-500/30 rounded-t-3xl sm:rounded-3xl p-5 shadow-cardSharp pop-in">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
+        <div>
+          <h3 class="text-base font-bold text-white">Send Premium Gift</h3>
+          <p class="text-xs text-zinc-400">
+            Recipient: <span id="giftRecipientLabel" class="text-rose-400 font-semibold"></span> • Balance: <span id="giftModalXpBalance" class="text-white font-bold">0 XP</span>
+          </p>
+        </div>
+        <button onclick="closeGiftModal()" class="p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="giftOptionsGrid" class="grid grid-cols-2 gap-3 my-4">
+        <!-- Populated dynamically with custom SVG gift artwork -->
+      </div>
+
+      <div class="flex items-center justify-between text-xs bg-[#141418] border border-zinc-800 rounded-xl px-3.5 py-2.5">
+        <span class="text-zinc-400">Gift Combo Streak: <strong id="giftComboCount" class="text-rose-400">0x</strong></span>
+        <button type="button" onclick="earnHardChallengeXp(120, 'Quick Hard Trial')" class="text-emerald-400 hover:underline font-semibold">
+          +120 Hard XP Trial
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Live Ranking List (Opened from 'Live Gifts' at top of Feed) -->
+  <div id="liveRankingModal" class="hidden fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-carbon border border-rose-500/30 rounded-3xl p-5 shadow-cardSharp pop-in">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-rose-400">Live Gifts Arena</span>
+          <h3 class="text-lg font-bold text-white">Live Ranking List</h3>
+        </div>
+        <button onclick="closeLiveRankingModal()" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-zinc-400 mt-2.5">Ranked by hard-earned Gift XP & Level milestones (Top 30% hard target).</p>
+
+      <div id="liveRankingListBox" class="mt-3 space-y-2 max-h-80 overflow-y-auto pr-1">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Very Hard XP & Escalating Levels Challenges -->
+  <div id="challengeModal" class="hidden fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-carbon border border-rose-500/30 rounded-3xl p-5 shadow-cardSharp pop-in">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
+        <div>
+          <h3 class="text-lg font-bold text-white">Very Hard XP Trials</h3>
+          <p class="text-xs text-zinc-400">Only ~30 of 100 reach each tier. Higher levels demand higher XP.</p>
+        </div>
+        <button onclick="closeChallengeModal()" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="mt-3 space-y-2.5 text-xs">
+        <div class="p-3.5 rounded-2xl bg-[#141418] border border-zinc-800 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-white">Crucible Trial (+90 XP)</p>
+            <p class="text-zinc-400 mt-0.5">High-difficulty milestone • Level scaling active</p>
+          </div>
+          <button onclick="earnHardChallengeXp(90, 'Crucible Trial')" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold shrink-0">
+            Attempt
+          </button>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-[#141418] border border-zinc-800 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-white">Crimson Vanguard (+180 XP)</p>
+            <p class="text-zinc-400 mt-0.5">Elite 30% threshold • Builds streak combo</p>
+          </div>
+          <button onclick="earnHardChallengeXp(180, 'Crimson Vanguard')" class="px-3 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-bold shrink-0">
+            Attempt
+          </button>
+        </div>
+
+        <div class="p-3 rounded-xl bg-rose-950/25 border border-rose-500/25 text-zinc-300">
+          <strong class="text-rose-400">Friend XP Rule:</strong> Adding a friend awards a small capped bonus (15 XP per friend, max 60 XP total). Beyond the cap, adding friends gives 0 XP.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: MORE Section Info (Privacy Policy, FAQ, About, Website) -->
+  <div id="moreInfoModal" class="hidden fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-carbon border border-zinc-800 rounded-3xl p-6 shadow-cardSharp pop-in">
+      <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
+        <h3 id="moreInfoTitle" class="text-lg font-bold text-white"></h3>
+        <button onclick="closeMoreInfoModal()" class="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="moreInfoBody" class="mt-4 text-sm text-zinc-300 space-y-2.5 leading-relaxed"></div>
+      <button onclick="closeMoreInfoModal()" class="mt-5 w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">
+        Done
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 5. COMPLETE APPLICATION STATE & INTERACTIVE LOGIC                     -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'lets_chat_premium_state_v1';
+
+    // Default initial dataset
+    const DEFAULT_STATE = {
+      isAuthenticated: false,
+      authMode: 'login', // 'login' | 'signup'
+      isLocked: false,
+      appSecurityEnabled: false,
+      activeTab: 'chats', // 'chats' | 'friends' | 'feed' | 'me'
+      feedFilter: 'foryou', // 'foryou' | 'following'
+      soundEnabled: true, // Always enabled by default, no "Tap for Sound" badge
+
+      user: {
+        name: 'Ariyan Studio',
+        phone: '1602419780',
+        password: 'password123',
+        virtualId: '0001',
+        xp: 40,
+        level: 1,
+        giftsSent: 0,
+        giftPoints: 120,
+        streak: 1,
+        giftCombo: 0,
+        friendXpEarned: 0,
+        friendXpCap: 60,
+        friendXpPerAdd: 15,
+      },
+
+      pendingResetCode: null,
+      pendingResetPhone: null,
+
+      friends: [
+        { id: 'f1', name: 'Nadia Islam', virtualId: '0002', status: 'Online • +880 1711002202', xp: 340, level: 2, giftPoints: 490 },
+        { id: 'f2', name: 'Rafiul Hasan', virtualId: '0003', status: 'Active in Feed', xp: 520, level: 3, giftPoints: 760 },
+        { id: 'f3', name: 'Tasnim Chowdhury', virtualId: '0004', status: 'Recently active', xp: 190, level: 2, giftPoints: 280 },
+      ],
+
+      suggestedPool: [
+        { name: 'Fahim Abrar', virtualId: '0005', status: 'Online • Dhaka', xp: 260, level: 2, giftPoints: 330 },
+        { name: 'Mehedi Hasan', virtualId: '0006', status: 'Active now', xp: 410, level: 3, giftPoints: 510 },
+        { name: 'Samira Akter', virtualId: '0007', status: 'Online', xp: 150, level: 1, giftPoints: 210 },
+        { name: 'Tanvir Ahmed', virtualId: '0008', status: 'Online', xp: 610, level: 3, giftPoints: 890 },
+      ],
+
+      activeChatFriendId: 'f1',
+      chats: {
+        f1: [
+          { sender: 'them', text: 'Hey! Ready for the hard XP challenge today?', time: '6:15 PM' },
+          { sender: 'me', text: 'Yes, pushing for the top 30% tier!', time: '6:18 PM' },
+        ],
+        f2: [
+          { sender: 'them', text: 'Your video feed layout looks super sharp now.', time: '5:40 PM' },
+        ],
+        f3: [
+          { sender: 'them', text: 'Check out the Live Gifts ranking list!', time: '4:50 PM' },
+        ],
+      },
+
+      stories: [
+        {
+          id: 's1',
+          author: 'Ariyan Studio',
+          virtualId: '0001',
+          type: 'photo',
+          caption: 'Crimson & Obsidian studio session.',
+          mediaUrl: 'https://placehold.co/420x620/18080e/f43f5e?text=Let%27s+Chat+Story',
+        },
+        {
+          id: 's2',
+          author: 'Rafiul Hasan',
+          virtualId: '0003',
+          type: 'video',
+          caption: 'High-contrast short reel clip.',
+          mediaUrl: null,
+        },
+        {
+          id: 's3',
+          author: 'Nadia Islam',
+          virtualId: '0002',
+          type: 'text',
+          caption: 'Only ~30 of 100 clear the higher XP tiers—stay sharp!',
+          mediaUrl: null,
+        },
+      ],
+
+      feedVideos: [
+        {
+          id: 'v1',
+          creator: 'Ariyan Studio',
+          handle: '@Ariyan Studio',
+          virtualId: '0003',
+          giftLv: 102,
+          title: 'Featured Short Clip • Let\'s Chat Feed',
+          audio: 'Original Sound • Let\'s Chat Audio',
+          imageUrl: 'https://placehold.co/540x960/1c0910/fb7185?text=Crimson+Bloom+4K',
+          likes: 41,
+          liked: false,
+          bookmarked: false,
+          following: false,
+          shares: 4,
+          comments: [
+            { author: 'Nadia (0002)', text: 'Clean framing and rich color contrast!' },
+            { author: 'Rafiul (0003)', text: 'Sound works right away, super smooth.' },
+          ],
+        },
+        {
+          id: 'v2',
+          creator: 'Rafiul Hasan',
+          handle: '@Rafiul Hasan',
+          virtualId: '0003',
+          giftLv: 118,
+          title: 'Midnight Arena • Hard XP Push',
+          audio: 'Synth Pulse • Let\'s Chat Audio',
+          imageUrl: 'https://placehold.co/540x960/121217/e11d48?text=Midnight+Arena+HD',
+          likes: 88,
+          liked: false,
+          bookmarked: true,
+          following: true,
+          shares: 12,
+          comments: [
+            { author: 'Fahim (0005)', text: 'Level scaling makes every XP point count.' },
+          ],
+        },
+        {
+          id: 'v3',
+          creator: 'Nadia Islam',
+          handle: '@Nadia Islam',
+          virtualId: '0002',
+          giftLv: 94,
+          title: 'Royal Crown Drop & Live Ranking',
+          audio: 'Velvet Beats • Let\'s Chat Audio',
+          imageUrl: 'https://placehold.co/540x960/1a0b12/f43f5e?text=Royal+Crown+Showcase',
+          likes: 63,
+          liked: false,
+          bookmarked: false,
+          following: false,
+          shares: 7,
+          comments: [],
+        },
+      ],
+
+      // Premium Gifts catalog with custom SVG artwork & XP cost
+      giftsCatalog: [
+        { id: 'rose', name: 'Rose Gift', cost: 40, points: 65, tier: 'Crimson', art: 'rose' },
+        { id: 'heart', name: 'Heart Gift', cost: 85, points: 140, tier: 'Ruby', art: 'heart' },
+        { id: 'crown', name: 'Royal Crown', cost: 160, points: 280, tier: 'Sovereign', art: 'crown' },
+        { id: 'diamond', name: 'Diamond Gift', cost: 260, points: 460, tier: 'Apex', art: 'diamond' },
+      ],
+    };
+
+    let appState = loadState();
+    let currentStoryType = 'photo';
+    let uploadedStoryVideoDataUrl = null;
+    let activeCommentVideoId = null;
+    let activeGiftContext = null; // { recipientName, recipientVirtualId, videoId }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          user: { ...structuredClone(DEFAULT_STATE.user), ...(parsed.user || {}) },
+        };
+      } catch (err) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        showToast('Storage warning: could not save state.', 'error');
+      }
+    }
+
+    // Toast notification helper
+    function showToast(message, type = 'info') {
+      const host = document.getElementById('toastHost');
+      if (!host) return;
+      const el = document.createElement('div');
+      const borderColor = type === 'error' ? 'border-rose-500/60 text-rose-200 bg-[#1c090e]' : 'border-zinc-700 text-zinc-100 bg-[#141418]';
+      el.className = `px-4 py-2.5 rounded-2xl border ${borderColor} text-xs font-semibold shadow-cardSharp pop-in`;
+      el.textContent = message;
+      host.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2600);
+    }
+
+    // Custom Gift SVG Artwork Generator
+    function getGiftSvg(artType, sizeClass = 'w-8 h-8') {
+      switch (artType) {
+        case 'rose':
+          return `<svg class="${sizeClass} text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-9m0 0c-3 0-5-2-5-5a5 5 0 0110 0c0 3-2 5-5 5zm0 0c2 2 5 2 7 0m-7 0c-2 2-5 2-7 0" />
+          </svg>`;
+        case 'heart':
+          return `<svg class="${sizeClass} text-rose-500" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+          </svg>`;
+        case 'crown':
+          return `<svg class="${sizeClass} text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 18h18l-2-10-4.5 4L12 6l-2.5 6L5 8l-2 10zM3 21h18" />
+          </svg>`;
+        case 'diamond':
+        default:
+          return `<svg class="${sizeClass} text-cyan-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 3h12l4 6-10 12L2 9l4-6zM2 9h20M12 21L8 9l4-6 4 6-4 12z" />
+          </svg>`;
+      }
+    }
+
+    // ==================== AUTH & MANDATORY PHONE VERIFICATION ====================
+    function switchAuthMode(mode) {
+      appState.authMode = mode;
+      const loginBtn = document.getElementById('tabLoginBtn');
+      const signupBtn = document.getElementById('tabSignupBtn');
+      const nameGroup = document.getElementById('signupNameGroup');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const statusText = document.getElementById('authStatusText');
+
+      statusText.textContent = '';
+      if (mode === 'login') {
+        loginBtn.className = 'py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-redGlow transition';
+        signupBtn.className = 'py-2.5 rounded-xl text-sm font-semibold text-zinc-400 hover:text-white transition';
+        nameGroup.classList.add('hidden');
+        submitBtn.textContent = 'Log In';
+      } else {
+        signupBtn.className = 'py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-redGlow transition';
+        loginBtn.className = 'py-2.5 rounded-xl text-sm font-semibold text-zinc-400 hover:text-white transition';
+        nameGroup.classList.remove('hidden');
+        submitBtn.textContent = 'Create Account';
+      }
+      saveState();
+    }
+
+    function handleAuthSubmit(event) {
+      event.preventDefault();
+      const phone = document.getElementById('authPhoneInput').value.replace(/\D/g, '');
+      const password = document.getElementById('authPasswordInput').value;
+      const nameInput = document.getElementById('authNameInput').value.trim();
+      const statusText = document.getElementById('authStatusText');
+
+      if (phone.length < 7) {
+        statusText.textContent = 'Please enter a valid +880 phone number.';
+        return;
+      }
+      if (password.length < 6) {
+        statusText.textContent = 'Password / PIN must be at least 6 characters.';
+        return;
+      }
+
+      statusText.textContent = 'Please wait...';
+      setTimeout(() => {
+        if (appState.authMode === 'signup') {
+          appState.user.name = nameInput || 'Member ' + appState.user.virtualId;
+          appState.user.phone = phone;
+          appState.user.password = password;
+        } else {
+          appState.user.phone = phone;
+          if (!appState.user.password) appState.user.password = password;
+        }
+        appState.isAuthenticated = true;
+        appState.isLocked = appState.appSecurityEnabled ? true : false;
+        statusText.textContent = '';
+        saveState();
+        renderAll();
+      }, 260);
+    }
+
+    function openForgotPasswordModal() {
+      const currentPhone = document.getElementById('authPhoneInput').value.replace(/\D/g, '') || appState.user.phone;
+      document.getElementById('resetPhoneInput').value = currentPhone;
+      document.getElementById('resetCodeInput').value = '';
+      document.getElementById('resetNewPasswordInput').value = '';
+      document.getElementById('resetErrorText').classList.add('hidden');
+      document.getElementById('demoResetCodeBox').classList.add('hidden');
+      appState.pendingResetCode = null;
+      document.getElementById('forgotPasswordModal').classList.remove('hidden');
+    }
+
+    function closeForgotPasswordModal() {
+      document.getElementById('forgotPasswordModal').classList.add('hidden');
+    }
+
+    function sendResetVerificationCode() {
+      const phone = document.getElementById('resetPhoneInput').value.replace(/\D/g, '');
+      const errEl = document.getElementById('resetErrorText');
+      const codeBox = document.getElementById('demoResetCodeBox');
+
+      if (phone.length < 7) {
+        errEl.textContent = 'Enter a valid +880 phone number to receive a verification code.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      appState.pendingResetCode = code;
+      appState.pendingResetPhone = phone;
+      saveState();
+
+      codeBox.textContent = `Verification Code for +880${phone}: ${code}`;
+      codeBox.classList.remove('hidden');
+      showToast('Verification code sent to +880' + phone);
+    }
+
+    function handleResetPasswordSubmit(event) {
+      event.preventDefault();
+      const phone = document.getElementById('resetPhoneInput').value.replace(/\D/g, '');
+      const code = document.getElementById('resetCodeInput').value.trim();
+      const newPass = document.getElementById('resetNewPasswordInput').value;
+      const errEl = document.getElementById('resetErrorText');
+
+      if (!appState.pendingResetCode || phone !== appState.pendingResetPhone) {
+        errEl.textContent = 'Please click "Send Code" for this +880 phone number first.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (code !== appState.pendingResetCode) {
+        errEl.textContent = 'Verification code does not match. Please verify your phone number.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (newPass.length < 6) {
+        errEl.textContent = 'New password / PIN must be at least 6 characters.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      appState.user.phone = phone;
+      appState.user.password = newPass;
+      appState.pendingResetCode = null;
+      appState.pendingResetPhone = null;
+      saveState();
+
+      document.getElementById('authPhoneInput').value = phone;
+      document.getElementById('authPasswordInput').value = '';
+      closeForgotPasswordModal();
+      showToast('Phone verified! Password updated successfully.');
+    }
+
+    function handleLogout() {
+      appState.isAuthenticated = false;
+      appState.isLocked = false;
+      saveState();
+      renderAll();
+      showToast('Logged out of Let\'s Chat.');
+    }
+
+    // ==================== REAL APP SECURITY LOCK ====================
+    function toggleAppSecurity() {
+      appState.appSecurityEnabled = !appState.appSecurityEnabled;
+      if (!appState.appSecurityEnabled) {
+        appState.isLocked = false;
+      }
+      saveState();
+      renderSecurityControls();
+      showToast(appState.appSecurityEnabled ? 'App Security enabled.' : 'App Security disabled.');
+    }
+
+    function lockAppNow() {
+      if (!appState.appSecurityEnabled) {
+        appState.appSecurityEnabled = true;
+      }
+      appState.isLocked = true;
+      saveState();
+      renderAll();
+    }
+
+    function handleUnlockApp(event) {
+      event.preventDefault();
+      const entered = document.getElementById('unlockPinInput').value;
+      const errEl = document.getElementById('unlockErrorMsg');
+      const expected = appState.user.password || 'password123';
+
+      if (entered === expected) {
+        appState.isLocked = false;
+        document.getElementById('unlockPinInput').value = '';
+        errEl.classList.add('hidden');
+        saveState();
+        renderAll();
+        showToast('App unlocked.');
+      } else {
+        errEl.textContent = 'Incorrect PIN / Password.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function hintCurrentPin() {
+      showToast(`Current PIN / Password: ${appState.user.password}`);
+    }
+
+    function renderSecurityControls() {
+      const pill = document.getElementById('securityStatusPill');
+      const knob = document.getElementById('appSecurityKnob');
+      const toggleBtn = document.getElementById('appSecurityToggleBtn');
+      const lockBtn = document.getElementById('testLockBtn');
+
+      if (appState.appSecurityEnabled) {
+        pill.textContent = 'Active';
+        pill.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+        toggleBtn.className = 'w-12 h-7 rounded-full bg-rose-600 border border-rose-500 p-1 transition flex items-center';
+        knob.className = 'w-5 h-5 rounded-full bg-white translate-x-5 transition-transform';
+        lockBtn.classList.remove('hidden');
+      } else {
+        pill.textContent = 'Off';
+        pill.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400';
+        toggleBtn.className = 'w-12 h-7 rounded-full bg-zinc-800 border border-zinc-700 p-1 transition flex items-center';
+        knob.className = 'w-5 h-5 rounded-full bg-zinc-400 translate-x-0 transition-transform';
+        lockBtn.classList.add('hidden');
+      }
+    }
+
+    // ==================== VERY HARD XP & ESCALATING LEVELS ====================
+    function getXpRequiredForLevel(level) {
+      // Escalating hard curve: Lv 1 -> 250 XP, Lv 2 -> 500 XP, Lv 3 -> 850 XP, etc.
+      return Math.round(250 + (level - 1) * 220 + Math.pow(level - 1, 1.5) * 90);
+    }
+
+    function recalculateLevel() {
+      while (appState.user.xp >= getXpRequiredForLevel(appState.user.level)) {
+        appState.user.level += 1;
+        showToast(`Level Up! Reached Level ${appState.user.level} (Higher XP threshold active).`);
+      }
+    }
+
+    function openChallengeModal() {
+      document.getElementById('challengeModal').classList.remove('hidden');
+    }
+
+    function closeChallengeModal() {
+      document.getElementById('challengeModal').classList.add('hidden');
+    }
+
+    function earnHardChallengeXp(baseXp, trialName) {
+      // Very hard success rate (~30 out of 100 succeed on elite pushes, scaled by level)
+      const levelPenalty = Math.min(0.18, (appState.user.level - 1) * 0.04);
+      const successChance = Math.max(0.22, 0.36 - levelPenalty);
+      const passed = Math.random() < successChance;
+
+      if (!passed) {
+        appState.user.streak = 0;
+        saveState();
+        renderAll();
+        showToast(`${trialName} missed (~30% hard tier). Streak reset—try again!`, 'error');
+        return;
+      }
+
+      appState.user.streak += 1;
+      const comboBonus = Math.min(45, (appState.user.streak - 1) * 10);
+      const totalEarned = baseXp + comboBonus;
+      appState.user.xp += totalEarned;
+      recalculateLevel();
+      saveState();
+      renderAll();
+      showToast(`${trialName} cleared! +${totalEarned} Hard XP (Streak ${appState.user.streak}x).`);
+    }
+
+    // ==================== NAVIGATION (CHATS, FRIENDS, FEED, ME) ====================
+    function switchMainTab(tabName) {
+      appState.activeTab = tabName;
+      saveState();
+      renderMainViews();
+    }
+
+    function renderMainViews() {
+      const views = {
+        chats: document.getElementById('viewChats'),
+        friends: document.getElementById('viewFriends'),
+        feed: document.getElementById('viewFeed'),
+        me: document.getElementById('viewMe'),
+      };
+      const navs = {
+        chats: document.getElementById('navChats'),
+        friends: document.getElementById('navFriends'),
+        feed: document.getElementById('navFeed'),
+        me: document.getElementById('navMe'),
+      };
+
+      Object.keys(views).forEach((key) => {
+        if (key === appState.activeTab) {
+          views[key].classList.remove('hidden');
+          navs[key].className = 'nav-item flex flex-col items-center justify-center gap-1 text-rose-500 transition';
+        } else {
+          views[key].classList.add('hidden');
+          navs[key].className = 'nav-item flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-white transition';
+        }
+      });
+
+      if (appState.activeTab === 'chats') {
+        renderStories();
+        renderChatThreads();
+        renderActiveChatPanel();
+      } else if (appState.activeTab === 'friends') {
+        renderFriendsOnlyList();
+      } else if (appState.activeTab === 'feed') {
+        renderVideoFeed();
+      } else if (appState.activeTab === 'me') {
+        renderProfileAndMore();
+      }
+    }
+
+    // ==================== STORIES (PHOTO, VIDEO, TEXT) ====================
+    function renderStories() {
+      const container = document.getElementById('storiesListContainer');
+      container.innerHTML = '';
+
+      appState.stories.forEach((story) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => openStoryViewer(story.id);
+        btn.className = 'flex flex-col items-center gap-1.5 shrink-0 w-16 group';
+        const ringColor = story.type === 'video' ? 'from-rose-500 via-red-600 to-amber-500' : 'from-rose-600 to-red-700';
+        btn.innerHTML = `
+          <div class="w-14 h-14 rounded-2xl p-0.5 bg-gradient-to-tr ${ringColor} group-hover:scale-105 transition">
+            <div class="w-full h-full rounded-[14px] bg-[#141418] flex items-center justify-center text-xs font-extrabold text-white">
+              ${story.virtualId}
+            </div>
+          </div>
+          <span class="text-[11px] font-medium text-zinc-300 truncate w-full text-center">${story.author.split(' ')[0]}</span>
+          <span class="text-[9px] uppercase font-bold text-rose-400">${story.type}</span>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function openCreateStoryModal() {
+      currentStoryType = 'photo';
+      uploadedStoryVideoDataUrl = null;
+      document.getElementById('storyCaptionInput').value = '';
+      document.getElementById('storyVideoFileInput').value = '';
+      setStoryType('photo');
+      document.getElementById('createStoryModal').classList.remove('hidden');
+    }
+
+    function closeCreateStoryModal() {
+      document.getElementById('createStoryModal').classList.add('hidden');
+    }
+
+    function setStoryType(type) {
+      currentStoryType = type;
+      const photoBtn = document.getElementById('storyTypePhoto');
+      const videoBtn = document.getElementById('storyTypeVideo');
+      const textBtn = document.getElementById('storyTypeText');
+      const videoBox = document.getElementById('storyVideoUploadBox');
+
+      photoBtn.className = type === 'photo' ? 'py-2 rounded-xl text-xs font-bold bg-rose-600 text-white' : 'py-2 rounded-xl text-xs font-bold bg-[#141418] text-zinc-400 border border-zinc-800';
+      videoBtn.className = type === 'video' ? 'py-2 rounded-xl text-xs font-bold bg-rose-600 text-white' : 'py-2 rounded-xl text-xs font-bold bg-[#141418] text-zinc-400 border border-zinc-800';
+      textBtn.className = type === 'text' ? 'py-2 rounded-xl text-xs font-bold bg-rose-600 text-white' : 'py-2 rounded-xl text-xs font-bold bg-[#141418] text-zinc-400 border border-zinc-800';
+
+      if (type === 'video') {
+        videoBox.classList.remove('hidden');
+      } else {
+        videoBox.classList.add('hidden');
+      }
+    }
+
+    function handleStoryVideoFileChange(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedStoryVideoDataUrl = reader.result;
+        showToast('Video clip loaded for story.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handlePublishStory(event) {
+      event.preventDefault();
+      const caption = document.getElementById('storyCaptionInput').value.trim();
+      if (!caption) return;
+
+      const newStory = {
+        id: 'st_' + Date.now(),
+        author: appState.user.name,
+        virtualId: appState.user.virtualId,
+        type: currentStoryType,
+        caption,
+        mediaUrl: currentStoryType === 'photo'
+          ? 'https://placehold.co/420x620/1d0911/fb7185?text=Story+Photo'
+          : (currentStoryType === 'video' ? uploadedStoryVideoDataUrl : null),
+      };
+
+      appState.stories.unshift(newStory);
+      saveState();
+      closeCreateStoryModal();
+      renderStories();
+      showToast(`${currentStoryType.toUpperCase()} story published!`);
+    }
+
+    function openStoryViewer(storyId) {
+      const story = appState.stories.find((s) => s.id === storyId);
+      if (!story) return;
+
+      document.getElementById('viewerStoryAuthor').textContent = `${story.author} (${story.virtualId})`;
+      document.getElementById('viewerStoryMeta').textContent = `${story.type.toUpperCase()} STORY`;
+      document.getElementById('viewerStoryCaption').textContent = story.caption;
+
+      const mediaBox = document.getElementById('viewerStoryMedia');
+      if (story.type === 'photo') {
+        mediaBox.innerHTML = `<img src="${story.mediaUrl || 'https://placehold.co/420x620/18080e/f43f5e?text=Story'}" alt="Story" class="w-full h-full object-cover rounded-2xl" />`;
+      } else if (story.type === 'video') {
+        if (story.mediaUrl) {
+          mediaBox.innerHTML = `<video src="${story.mediaUrl}" controls autoplay playsinline class="w-full h-full object-cover rounded-2xl"></video>`;
+        } else {
+          mediaBox.innerHTML = `
+            <div class="w-full h-full rounded-2xl bg-gradient-to-br from-rose-950/70 via-[#141418] to-zinc-950 border border-rose-500/30 flex flex-col items-center justify-center p-4">
+              <div class="w-12 h-12 rounded-full bg-rose-600/25 border border-rose-500/50 flex items-center justify-center text-rose-400 mb-2">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </div>
+              <p class="text-xs font-bold text-white">Video Story Active</p>
+              <p class="text-[11px] text-zinc-400 mt-1">High-contrast video playback ready</p>
+            </div>
+          `;
+        }
+      } else {
+        mediaBox.innerHTML = `
+          <div class="w-full h-full rounded-2xl bg-gradient-to-br from-[#230812] to-[#111114] border border-rose-500/30 flex items-center justify-center p-6">
+            <p class="text-base font-bold text-rose-200 leading-snug">${story.caption}</p>
+          </div>
+        `;
+      }
+
+      document.getElementById('storyViewerModal').classList.remove('hidden');
+    }
+
+    function closeStoryViewer() {
+      document.getElementById('storyViewerModal').classList.add('hidden');
+    }
+
+    // ==================== CHATS ====================
+    function renderChatThreads() {
+      const container = document.getElementById('chatThreadsContainer');
+      const countBadge = document.getElementById('chatCountBadge');
+      container.innerHTML = '';
+      countBadge.textContent = `${appState.friends.length} active`;
+
+      appState.friends.forEach((friend) => {
+        const msgs = appState.chats[friend.id] || [];
+        const lastMsg = msgs.length ? msgs[msgs.length - 1].text : 'Start a conversation';
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.onclick = () => {
+          appState.activeChatFriendId = friend.id;
+          renderActiveChatPanel();
+        };
+        row.className = 'w-full bg-carbon hover:bg-[#16161b] border border-zinc-800/80 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-left transition';
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-2xl bg-rose-600/15 border border-rose-500/30 flex items-center justify-center text-xs font-extrabold text-rose-400 shrink-0">
+              ${friend.virtualId}
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-white truncate">${friend.name}</p>
+              <p class="text-xs text-zinc-400 truncate">${lastMsg}</p>
+            </div>
+          </div>
+          <span class="text-[11px] font-semibold text-rose-400 shrink-0">Lv.${friend.level}</span>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function renderActiveChatPanel() {
+      const panel = document.getElementById('activeChatPanel');
+      const friend = appState.friends.find((f) => f.id === appState.activeChatFriendId);
+      if (!friend) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      panel.classList.remove('hidden');
+      document.getElementById('activeChatAvatar').textContent = friend.virtualId;
+      document.getElementById('activeChatName').textContent = friend.name;
+      document.getElementById('activeChatMeta').textContent = `ID ${friend.virtualId} • Level ${friend.level}`;
+
+      const msgBox = document.getElementById('activeChatMessages');
+      const msgs = appState.chats[friend.id] || [];
+      msgBox.innerHTML = msgs.map((m) => {
+        const isMe = m.sender === 'me';
+        return `
+          <div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[80%] px-3.5 py-2 rounded-2xl text-xs ${isMe ? 'bg-rose-600 text-white font-medium' : 'bg-[#18181d] text-zinc-200 border border-zinc-800'}">
+              <p>${m.text}</p>
+              <span class="text-[10px] opacity-70 block mt-0.5">${m.time}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      msgBox.scrollTop = msgBox.scrollHeight;
+    }
+
+    function closeActiveChat() {
+      appState.activeChatFriendId = null;
+      document.getElementById('activeChatPanel').classList.add('hidden');
+    }
+
+    function sendChatMessage(event) {
+      event.preventDefault();
+      const input = document.getElementById('chatMessageInput');
+      const text = input.value.trim();
+      const fid = appState.activeChatFriendId;
+      if (!text || !fid) return;
+
+      if (!appState.chats[fid]) appState.chats[fid] = [];
+      appState.chats[fid].push({
+        sender: 'me',
+        text,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      });
+      input.value = '';
+      saveState();
+      renderActiveChatPanel();
+      renderChatThreads();
+    }
+
+    // ==================== FRIENDS (ONLY FRIEND LIST + CAPPED FRIEND XP) ====================
+    function renderFriendsOnlyList() {
+      const container = document.getElementById('friendsListContainer');
+      const capText = document.getElementById('friendXpCapText');
+      capText.textContent = `${appState.user.friendXpEarned} / ${appState.user.friendXpCap} XP`;
+
+      container.innerHTML = '';
+      if (!appState.friends.length) {
+        container.innerHTML = `<div class="bg-carbon border border-zinc-800 rounded-2xl p-6 text-center text-xs text-zinc-400">Your friend list is empty. Tap Add Friend to connect.</div>`;
+        return;
+      }
+
+      appState.friends.forEach((friend) => {
+        const item = document.createElement('div');
+        item.className = 'bg-carbon border border-zinc-800/85 rounded-2xl p-3.5 flex items-center justify-between gap-3';
+        item.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-2xl bg-[#16161b] border border-rose-500/30 flex items-center justify-center text-xs font-extrabold text-rose-400 shrink-0">
+              ${friend.virtualId}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <p class="text-sm font-bold text-white truncate">${friend.name}</p>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-400">${friend.virtualId}</span>
+              </div>
+              <p class="text-xs text-zinc-400 truncate">${friend.status}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openGiftModal('${friend.name}', '${friend.virtualId}', null)" class="px-2.5 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 text-rose-300 text-xs font-bold transition">
+              Gift
+            </button>
+            <button onclick="removeFriend('${friend.id}')" class="px-2.5 py-1.5 rounded-xl bg-[#141418] hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-white text-xs font-semibold transition">
+              Remove
+            </button>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function addSuggestedFriend() {
+      const nextIdx = appState.friends.length + 2;
+      const vId = String(nextIdx).padStart(4, '0');
+      const poolItem = appState.suggestedPool.shift();
+      const newFriend = poolItem || {
+        name: `Player ${vId}`,
+        virtualId: vId,
+        status: 'Connected in Let\'s Chat',
+        xp: 220,
+        level: 2,
+        giftPoints: 300,
+      };
+      newFriend.id = 'f_' + Date.now();
+      appState.friends.push(newFriend);
+      appState.chats[newFriend.id] = [
+        { sender: 'them', text: `Connected! (${newFriend.virtualId})`, time: 'Just now' },
+      ];
+
+      // Strictly capped friend XP logic
+      const remainingCap = Math.max(0, appState.user.friendXpCap - appState.user.friendXpEarned);
+      const grantedXp = Math.min(remainingCap, appState.user.friendXpPerAdd);
+
+      if (grantedXp > 0) {
+        appState.user.friendXpEarned += grantedXp;
+        appState.user.xp += grantedXp;
+        recalculateLevel();
+        showToast(`Added ${newFriend.name} (${newFriend.virtualId}) • +${grantedXp} Capped Friend XP`);
+      } else {
+        showToast(`Added ${newFriend.name} (${newFriend.virtualId}) • Friend XP cap reached (0 XP)`);
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function removeFriend(friendId) {
+      appState.friends = appState.friends.filter((f) => f.id !== friendId);
+      if (appState.activeChatFriendId === friendId) {
+        appState.activeChatFriendId = appState.friends[0] ? appState.friends[0].id : null;
+      }
+      saveState();
+      renderFriendsOnlyList();
+      showToast('Removed from friend list.');
+    }
+
+    // ==================== VIDEO FEED (NO 30m LIVE / NO TAP FOR SOUND) ====================
+    function setFeedFilter(filter) {
+      appState.feedFilter = filter;
+      const fBtn = document.getElementById('feedTabFollowing');
+      const yBtn = document.getElementById('feedTabForYou');
+      if (filter === 'following') {
+        fBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600/20 text-rose-400 border border-rose-500/30 transition';
+        yBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold text-zinc-400 hover:text-white transition';
+      } else {
+        yBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600/20 text-rose-400 border border-rose-500/30 transition';
+        fBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold text-zinc-400 hover:text-white transition';
+      }
+      renderVideoFeed();
+    }
+
+    function renderVideoFeed() {
+      const container = document.getElementById('videoFeedContainer');
+      const list = appState.feedFilter === 'following'
+        ? appState.feedVideos.filter((v) => v.following)
+        : appState.feedVideos;
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center p-6 text-center bg-carbon rounded-2xl border border-zinc-800">
+            <p class="text-sm font-bold text-white">No followed creators yet</p>
+            <p class="text-xs text-zinc-400 mt-1">Switch to For You and tap + to follow creators.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map((vid) => {
+        const likeActive = vid.liked ? 'text-rose-500 bg-rose-600/20 border-rose-500/40' : 'text-white bg-black/55 border-white/15';
+        const bookmarkActive = vid.bookmarked ? 'text-amber-400 bg-amber-500/20 border-amber-400/40' : 'text-white bg-black/55 border-white/15';
+        const followLabel = vid.following ? '✓' : '+';
+
+        return `
+          <article class="feed-slide relative w-full h-full min-h-[520px] rounded-2xl overflow-hidden bg-[#101014] border border-zinc-800/90 mb-4">
+            <!-- Sharp High-Contrast Visual Frame -->
+            <img
+              src="${vid.imageUrl}"
+              alt="${vid.title}"
+              onerror="this.src='https://placehold.co/540x960/16080e/e11d48?text=Let%27s+Chat+Feed'"
+              class="w-full h-full object-cover contrast-110 saturate-110"
+            />
+
+            <!-- Smooth Dark Bottom Gradient for Crisp Legibility -->
+            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-black via-black/75 to-transparent"></div>
+
+            <!-- Right Vertical Action Rail (Generous bottom spacing so nothing clips) -->
+            <div class="absolute right-3 bottom-24 z-10 flex flex-col items-center gap-3.5">
+              <!-- Follow (+) Avatar Button -->
+              <button
+                onclick="toggleFollowCreator('${vid.id}')"
+                class="relative w-11 h-11 rounded-full bg-[#18181d]/90 border ${vid.following ? 'border-rose-500 text-rose-400' : 'border-white/25 text-white'} flex items-center justify-center text-xs font-extrabold shadow-cardSharp transition"
+                title="${vid.following ? 'Following' : 'Follow'}"
+              >
+                ${vid.virtualId}
+                <span class="absolute -bottom-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center">${followLabel}</span>
+              </button>
+
+              <!-- Like Button -->
+              <button onclick="toggleLikeVideo('${vid.id}')" class="flex flex-col items-center gap-1">
+                <span class="w-10 h-10 rounded-full ${likeActive} border backdrop-blur-md flex items-center justify-center transition">
+                  <svg class="w-5 h-5" fill="${vid.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                  </svg>
+                </span>
+                <span class="text-[11px] font-bold text-rose-400">${vid.likes}</span>
+              </button>
+
+              <!-- Comment Button -->
+              <button onclick="openCommentsModal('${vid.id}')" class="flex flex-col items-center gap-1">
+                <span class="w-10 h-10 rounded-full bg-black/55 border border-white/15 text-white backdrop-blur-md flex items-center justify-center hover:border-rose-500/50 transition">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                  </svg>
+                </span>
+                <span class="text-[11px] font-bold text-zinc-200">${vid.comments.length}</span>
+              </button>
+
+              <!-- Bookmark Button -->
+              <button onclick="toggleBookmarkVideo('${vid.id}')" class="flex flex-col items-center gap-1">
+                <span class="w-10 h-10 rounded-full ${bookmarkActive} border backdrop-blur-md flex items-center justify-center transition">
+                  <svg class="w-5 h-5" fill="${vid.bookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                  </svg>
+                </span>
+                <span class="text-[11px] font-semibold text-zinc-300">Save</span>
+              </button>
+
+              <!-- Share Button -->
+              <button onclick="shareVideo('${vid.id}')" class="flex flex-col items-center gap-1">
+                <span class="w-10 h-10 rounded-full bg-black/55 border border-white/15 text-white backdrop-blur-md flex items-center justify-center hover:border-rose-500/50 transition">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                  </svg>
+                </span>
+                <span class="text-[11px] font-bold text-zinc-200">${vid.shares}</span>
+              </button>
+
+              <!-- Gift Button -->
+              <button onclick="openGiftModal('${vid.creator}', '${vid.virtualId}', '${vid.id}')" class="flex flex-col items-center gap-1">
+                <span class="w-10 h-10 rounded-full bg-gradient-to-br from-rose-600 to-red-700 text-white shadow-redGlow flex items-center justify-center hover:scale-105 transition">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
+                  </svg>
+                </span>
+                <span class="text-[11px] font-bold text-rose-300">Gift</span>
+              </button>
+            </div>
+
+            <!-- Bottom Creator Metadata & Sound Indicator (Sound On by default) -->
+            <div class="absolute left-3.5 right-16 bottom-5 z-10 space-y-1.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[11px] font-bold">Gift Lv.${vid.giftLv}</span>
+                <span class="text-sm font-extrabold text-white drop-shadow">${vid.handle}</span>
+                <span class="px-2 py-0.5 rounded-md bg-zinc-900/90 border border-zinc-700 text-[11px] font-mono text-zinc-200">${vid.virtualId}</span>
+              </div>
+              <p class="text-xs font-semibold text-zinc-100 leading-snug">${vid.title}</p>
+              <div class="flex items-center gap-1.5 text-[11px] text-zinc-300">
+                <svg class="w-3.5 h-3.5 text-rose-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <span class="truncate">${vid.audio} • Sound On</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleFollowCreator(vidId) {
+      const vid = appState.feedVideos.find((v) => v.id === vidId);
+      if (!vid) return;
+      vid.following = !vid.following;
+      saveState();
+      renderVideoFeed();
+      showToast(vid.following ? `Following ${vid.handle}` : `Unfollowed ${vid.handle}`);
+    }
+
+    function toggleLikeVideo(vidId) {
+      const vid = appState.feedVideos.find((v) => v.id === vidId);
+      if (!vid) return;
+      vid.liked = !vid.liked;
+      vid.likes += vid.liked ? 1 : -1;
+      saveState();
+      renderVideoFeed();
+    }
+
+    function toggleBookmarkVideo(vidId) {
+      const vid = appState.feedVideos.find((v) => v.id === vidId);
+      if (!vid) return;
+      vid.bookmarked = !vid.bookmarked;
+      saveState();
+      renderVideoFeed();
+      showToast(vid.bookmarked ? 'Saved to bookmarks.' : 'Removed from bookmarks.');
+    }
+
+    function shareVideo(vidId) {
+      const vid = appState.feedVideos.find((v) => v.id === vidId);
+      if (!vid) return;
+      vid.shares += 1;
+      saveState();
+      renderVideoFeed();
+      showToast(`Shared ${vid.handle}'s clip!`);
+    }
+
+    // ==================== COMMENTS ====================
+    function openCommentsModal(vidId) {
+      activeCommentVideoId = vidId;
+      document.getElementById('commentInput').value = '';
+      renderCommentsList();
+      document.getElementById('commentsModal').classList.remove('hidden');
+    }
+
+    function closeCommentsModal() {
+      activeCommentVideoId = null;
+      document.getElementById('commentsModal').classList.add('hidden');
+    }
+
+    function renderCommentsList() {
+      const box = document.getElementById('commentsListBox');
+      const vid = appState.feedVideos.find((v) => v.id === activeCommentVideoId);
+      if (!vid) return;
+
+      if (!vid.comments.length) {
+        box.innerHTML = `<p class="text-xs text-zinc-500 text-center py-4">No comments yet. Start the conversation.</p>`;
+        return;
+      }
+
+      box.innerHTML = vid.comments.map((c) => `
+        <div class="p-3 rounded-xl bg-[#141418] border border-zinc-800/80 text-xs">
+          <p class="font-bold text-rose-400">${c.author}</p>
+          <p class="text-zinc-200 mt-0.5">${c.text}</p>
+        </div>
+      `).join('');
+    }
+
+    function handleAddComment(event) {
+      event.preventDefault();
+      const text = document.getElementById('commentInput').value.trim();
+      const vid = appState.feedVideos.find((v) => v.id === activeCommentVideoId);
+      if (!text || !vid) return;
+
+      vid.comments.push({
+        author: `${appState.user.name} (${appState.user.virtualId})`,
+        text,
+      });
+      document.getElementById('commentInput').value = '';
+      saveState();
+      renderCommentsList();
+      renderVideoFeed();
+    }
+
+    // ==================== PREMIUM GIFTS & RECIPIENT RECOGNITION ====================
+    function openGiftModal(recipientName, recipientVirtualId, videoId) {
+      activeGiftContext = { recipientName, recipientVirtualId, videoId };
+      document.getElementById('giftRecipientLabel').textContent = `${recipientName} (${recipientVirtualId})`;
+      document.getElementById('giftModalXpBalance').textContent = `${appState.user.xp} XP`;
+      document.getElementById('giftComboCount').textContent = `${appState.user.giftCombo}x`;
+
+      const grid = document.getElementById('giftOptionsGrid');
+      grid.innerHTML = appState.giftsCatalog.map((gift) => {
+        const affordable = appState.user.xp >= gift.cost;
+        return `
+          <button
+            type="button"
+            onclick="sendPremiumGift('${gift.id}')"
+            class="p-3.5 rounded-2xl bg-[#141418] hover:bg-[#1b1b22] border ${affordable ? 'border-rose-500/35 hover:border-rose-500' : 'border-zinc-800 opacity-75'} flex flex-col items-center text-center transition"
+          >
+            <div class="w-12 h-12 rounded-2xl bg-rose-600/15 border border-rose-500/30 flex items-center justify-center mb-2">
+              ${getGiftSvg(gift.art, 'w-7 h-7')}
+            </div>
+            <p class="text-xs font-bold text-white">${gift.name}</p>
+            <p class="text-[10px] text-rose-400 font-semibold mt-0.5">${gift.tier} • +${gift.points} Pts</p>
+            <span class="mt-2 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold">
+              ${gift.cost} XP
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('giftModal').classList.remove('hidden');
+    }
+
+    function closeGiftModal() {
+      document.getElementById('giftModal').classList.add('hidden');
+    }
+
+    function sendPremiumGift(giftId) {
+      const gift = appState.giftsCatalog.find((g) => g.id === giftId);
+      if (!gift || !activeGiftContext) return;
+
+      if (appState.user.xp < gift.cost) {
+        showToast(`Need ${gift.cost} XP for ${gift.name}. Complete a hard XP trial first!`, 'error');
+        return;
+      }
+
+      appState.user.xp -= gift.cost;
+      appState.user.giftsSent += 1;
+      appState.user.giftCombo += 1;
+      const comboMultiplier = 1 + Math.min(0.5, (appState.user.giftCombo - 1) * 0.1);
+      const awardedPoints = Math.round(gift.points * comboMultiplier);
+      appState.user.giftPoints += awardedPoints;
+
+      if (activeGiftContext.videoId) {
+        const vid = appState.feedVideos.find((v) => v.id === activeGiftContext.videoId);
+        if (vid) vid.giftLv += 1;
+      }
+
+      const matchedFriend = appState.friends.find((f) => f.virtualId === activeGiftContext.recipientVirtualId);
+      if (matchedFriend) {
+        matchedFriend.giftPoints += awardedPoints;
+      }
+
+      saveState();
+      closeGiftModal();
+      renderAll();
+      triggerGiftRecognitionBanner(gift, activeGiftContext.recipientName, activeGiftContext.recipientVirtualId, awardedPoints, appState.user.giftCombo);
+    }
+
+    function triggerGiftRecognitionBanner(gift, recipientName, recipientVirtualId, points, combo) {
+      const banner = document.getElementById('giftRecognitionBanner');
+      document.getElementById('giftRecIconBox').innerHTML = getGiftSvg(gift.art, 'w-7 h-7');
+      document.getElementById('giftRecComboBadge').textContent = `${combo}x Combo • +${points} Pts`;
+      document.getElementById('giftRecTitle').textContent = `${gift.name} Delivered to ${recipientName} (${recipientVirtualId})`;
+      document.getElementById('giftRecSubtitle').textContent = `Sent by ${appState.user.name} (${appState.user.virtualId}) • Special ${gift.tier} Recognition`;
+      banner.classList.remove('hidden');
+    }
+
+    function dismissGiftRecognition() {
+      document.getElementById('giftRecognitionBanner').classList.add('hidden');
+    }
+
+    // ==================== LIVE RANKING LIST (FROM 'LIVE GIFTS') ====================
+    function openLiveRankingModal() {
+      const box = document.getElementById('liveRankingListBox');
+      const entries = [
+        {
+          name: appState.user.name,
+          virtualId: appState.user.virtualId,
+          level: appState.user.level,
+          xp: appState.user.xp,
+          giftPoints: appState.user.giftPoints,
+          isCurrentUser: true,
+        },
+        ...appState.friends.map((f) => ({
+          name: f.name,
+          virtualId: f.virtualId,
+          level: f.level,
+          xp: f.xp,
+          giftPoints: f.giftPoints,
+          isCurrentUser: false,
+        })),
+      ].sort((a, b) => b.giftPoints - a.giftPoints);
+
+      box.innerHTML = entries.map((entry, idx) => {
+        const rank = idx + 1;
+        const badgeStyle = rank === 1
+          ? 'bg-rose-600 text-white'
+          : (rank === 2 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-zinc-800 text-zinc-300');
+
+        return `
+          <div class="p-3 rounded-2xl ${entry.isCurrentUser ? 'bg-rose-950/30 border border-rose-500/40' : 'bg-[#141418] border border-zinc-800/80'} flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-7 h-7 rounded-xl ${badgeStyle} text-xs font-extrabold flex items-center justify-center shrink-0">#${rank}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <p class="text-xs font-bold text-white truncate">${entry.name}</p>
+                  <span class="text-[10px] font-mono text-zinc-400">${entry.virtualId}</span>
+                </div>
+                <p class="text-[11px] text-zinc-400">Lv.${entry.level} • ${entry.xp} XP</p>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold text-rose-400 shrink-0">${entry.giftPoints} pts</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('liveRankingModal').classList.remove('hidden');
+    }
+
+    function closeLiveRankingModal() {
+      document.getElementById('liveRankingModal').classList.add('hidden');
+    }
+
+    // ==================== ME (PROFILE) & MORE SECTION ====================
+    function renderProfileAndMore() {
+      const u = appState.user;
+      const initials = u.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'LC';
+
+      document.getElementById('profileAvatarBox').textContent = initials;
+      document.getElementById('profileDisplayName').textContent = u.name;
+      document.getElementById('profileVirtualIdBadge').textContent = u.virtualId;
+      document.getElementById('profilePhoneText').textContent = `+880 ${u.phone}`;
+      document.getElementById('profileLevelVal').textContent = u.level;
+      document.getElementById('profileXpVal').textContent = u.xp;
+      document.getElementById('profileGiftsSentVal').textContent = u.giftsSent;
+
+      const target = getXpRequiredForLevel(u.level);
+      const pct = Math.min(100, Math.round((u.xp / target) * 100));
+      document.getElementById('profileXpTargetLabel').textContent = `${u.xp} / ${target} XP`;
+      document.getElementById('profileXpBarFill').style.width = `${pct}%`;
+      document.getElementById('profileStreakInfo').textContent = `Streak: ${u.streak}x • Friend XP Cap: ${u.friendXpEarned}/${u.friendXpCap}`;
+
+      renderSecurityControls();
+    }
+
+    function openMoreInfoModal(section) {
+      const titleEl = document.getElementById('moreInfoTitle');
+      const bodyEl = document.getElementById('moreInfoBody');
+
+      const contentMap = {
+        privacy: {
+          title: 'Privacy Policy',
+          html: `
+            <p>Let's Chat respects your account privacy and protects your +880 phone verification and PIN/password security settings.</p>
+            <p>App Security lock protects your active session locally in this browser when enabled.</p>
+          `,
+        },
+        faq: {
+          title: 'Frequently Asked Questions',
+          html: `
+            <p><strong class="text-white">Why is XP so hard?</strong> XP tiers are designed so roughly 30 out of 100 players clear each escalating challenge.</p>
+            <p><strong class="text-white">How does Friend XP work?</strong> Adding friends grants a small capped bonus (${appState.user.friendXpPerAdd} XP per friend up to ${appState.user.friendXpCap} XP max).</p>
+          `,
+        },
+        about: {
+          title: 'About Let\'s Chat',
+          html: `
+            <p>Let's Chat is a high-contrast black and red messaging, stories, short video feed, and competitive gift-ranking experience.</p>
+          `,
+        },
+        website: {
+          title: 'Official Website',
+          html: `
+            <p>Let's Chat Web Portal • Virtual ID System Enabled (0001+).</p>
+            <p class="text-xs text-rose-400 font-mono">https://letschat.app</p>
+          `,
+        },
+      };
+
+      const item = contentMap[section] || contentMap.about;
+      titleEl.textContent = item.title;
+      bodyEl.innerHTML = item.html;
+      document.getElementById('moreInfoModal').classList.remove('hidden');
+    }
+
+    function closeMoreInfoModal() {
+      document.getElementById('moreInfoModal').classList.add('hidden');
+    }
+
+    // ==================== TOP-LEVEL RENDER & INIT ====================
+    function renderHeaderStats() {
+      document.getElementById('headerVirtualId').textContent = appState.user.virtualId;
+      document.getElementById('headerLevelNum').textContent = appState.user.level;
+      document.getElementById('headerXpNum').textContent = appState.user.xp;
+    }
+
+    function renderAll() {
+      const authScreen = document.getElementById('authScreen');
+      const mainShell = document.getElementById('mainAppShell');
+      const lockOverlay = document.getElementById('appLockOverlay');
+
+      if (!appState.isAuthenticated) {
+        authScreen.classList.remove('hidden');
+        mainShell.classList.add('hidden');
+        lockOverlay.classList.add('hidden');
+        switchAuthMode(appState.authMode || 'login');
+        return;
+      }
+
+      authScreen.classList.add('hidden');
+      mainShell.classList.remove('hidden');
+
+      if (appState.appSecurityEnabled && appState.isLocked) {
+        lockOverlay.classList.remove('hidden');
+      } else {
+        lockOverlay.classList.add('hidden');
+      }
+
+      renderHeaderStats();
+      renderMainViews();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (appState.isAuthenticated && appState.appSecurityEnabled) {
+        appState.isLocked = true;
+        saveState();
+      }
+      renderAll();
+    });
+  </script>
+</body>
+</html>
+```
