@@ -1,0 +1,4557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Let's Chat</title>
+  <style>
+    :root {
+      --bg-canvas: #09090c;
+      --bg-surface: #121116;
+      --bg-surface-2: #19171e;
+      --bg-glass: rgba(25, 23, 30, 0.88);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(244, 63, 94, 0.35);
+      --text-primary: #f8fafc;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --brand: #f43f5e;
+      --brand-deep: #be123c;
+      --brand-soft: rgba(244, 63, 94, 0.14);
+      --success: #34d399;
+      --danger: #fb7185;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(244, 63, 94, 0.16), transparent 45%),
+        var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    /* Gift Animations */
+    @keyframes giftSlideDown {
+      0% {
+        transform: translateY(-130%);
+        opacity: 0;
+      }
+      100% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes giftCardPop {
+      0% {
+        transform: scale(0.55) translateY(24px);
+        opacity: 0;
+      }
+      65% {
+        transform: scale(1.05) translateY(-2px);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes giftGlowPulse {
+      0%, 100% {
+        box-shadow: 0 0 24px rgba(244, 63, 94, 0.35), 0 18px 45px rgba(0, 0, 0, 0.8);
+      }
+      50% {
+        box-shadow: 0 0 42px rgba(251, 113, 133, 0.65), 0 22px 55px rgba(190, 18, 60, 0.45);
+      }
+    }
+
+    @keyframes particleFloatUp {
+      0% {
+        transform: translate(0, 0) scale(0.6) rotate(0deg);
+        opacity: 0;
+      }
+      20% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--dx, 0px), var(--dy, -150px)) scale(1.25) rotate(24deg);
+        opacity: 0;
+      }
+    }
+
+    .gift-toast-banner {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 440px;
+      z-index: 95;
+      background: linear-gradient(135deg, rgba(25, 23, 30, 0.96), rgba(46, 12, 24, 0.96));
+      border: 1px solid var(--border-accent);
+      border-radius: 15px;
+      padding: 11px 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7), 0 0 24px rgba(244, 63, 94, 0.25);
+    }
+
+    .gift-toast-banner.show {
+      display: flex;
+      animation: giftSlideDown 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .gift-anim-stage {
+      position: fixed;
+      inset: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(9, 9, 12, 0.62);
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .gift-anim-stage.active {
+      display: flex;
+    }
+
+    .gift-center-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 310px;
+      background: linear-gradient(165deg, rgba(28, 22, 32, 0.98), rgba(14, 12, 18, 0.98));
+      border: 1.5px solid rgba(251, 113, 133, 0.55);
+      border-radius: 22px;
+      padding: 22px 18px;
+      text-align: center;
+      animation: giftCardPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards, giftGlowPulse 1.8s ease-in-out infinite;
+    }
+
+    .gift-burst-icon {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fb7185, #be123c);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      color: #ffffff;
+      box-shadow: 0 10px 28px rgba(244, 63, 94, 0.45);
+    }
+
+    .gift-particle {
+      position: absolute;
+      z-index: 1;
+      font-size: 20px;
+      color: #fb7185;
+      text-shadow: 0 0 12px rgba(244, 63, 94, 0.7);
+      animation: particleFloatUp 1.65s ease-out forwards;
+      pointer-events: none;
+    }
+
+    /* Auth Screen */
+    .auth-screen {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-box {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(25, 23, 30, 0.96), rgba(14, 13, 18, 0.98));
+      border: 1px solid var(--border-accent);
+      border-radius: 22px;
+      padding: 26px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(244, 63, 94, 0.08);
+    }
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #fb7185, #be123c);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 18px rgba(244, 63, 94, 0.35);
+    }
+
+    .auth-title {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .auth-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    .switch-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 18px;
+    }
+
+    .switch-btn {
+      padding: 9px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .switch-btn.active {
+      background: linear-gradient(135deg, #f43f5e, #be123c);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.32);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .phone-wrap {
+      display: flex;
+      gap: 8px;
+    }
+
+    .cc-box {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0 13px;
+      display: flex;
+      align-items: center;
+      font-weight: 700;
+      font-size: 13px;
+      color: #fda4af;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.14);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f43f5e, #be123c);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(225, 29, 72, 0.28);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      font-weight: 500;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .err-text {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--danger);
+      min-height: 16px;
+    }
+
+    /* Main App */
+    .main-app {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      padding-bottom: 76px;
+    }
+
+    .top-header {
+      padding: 14px 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-surface-2);
+      border-color: var(--border-accent);
+    }
+
+    .apk-pill-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0 11px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--brand-soft);
+      border: 1px solid var(--border-accent);
+      color: #fda4af;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: 0.03em;
+    }
+
+    .content-area {
+      flex: 1;
+      padding: 12px 16px 20px;
+      overflow-y: auto;
+    }
+
+    .content-area.video-mode {
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Stories */
+    .stories-strip {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 4px 0 14px;
+      scrollbar-width: none;
+    }
+
+    .stories-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .story-item {
+      width: 72px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .story-bubble {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 10px;
+      font-weight: 500;
+      padding: 3px 7px;
+      border-radius: 8px;
+      max-width: 72px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: -7px;
+      z-index: 2;
+    }
+
+    .story-avatar-wrap {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      padding: 2px;
+      background: var(--border-subtle);
+      display: grid;
+      place-items: center;
+      margin-top: 5px;
+    }
+
+    .story-avatar-wrap.has-story {
+      background: linear-gradient(135deg, #fb7185, #be123c);
+    }
+
+    .story-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--bg-canvas);
+      overflow: hidden;
+    }
+
+    .story-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .story-plus {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--brand);
+      border: 2px solid var(--bg-canvas);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .story-name {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      max-width: 72px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Story Studio Cards & Music Picker */
+    .story-mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .story-mode-card {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12.5px;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .story-mode-card:hover {
+      transform: translateY(-1px);
+      border-color: #ffffff;
+    }
+
+    .story-mode-card.m-text {
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+    }
+
+    .story-mode-card.m-music {
+      background: linear-gradient(135deg, #2dd4bf, #3b82f6);
+    }
+
+    .story-mode-card.m-collage {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+    }
+
+    .story-mode-card.m-templates {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+    }
+
+    .story-mode-card.m-boomerang {
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+    }
+
+    .story-mode-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #111827;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .song-track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+      margin-bottom: 12px;
+      max-height: 165px;
+      overflow-y: auto;
+    }
+
+    .song-track-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+    }
+
+    .song-track-item.selected {
+      border-color: var(--brand);
+      background: rgba(244, 63, 94, 0.14);
+    }
+
+    /* Messenger Chat List */
+    .messenger-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .msg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .msg-row:hover {
+      background: var(--bg-surface-2);
+      border-color: var(--border-accent);
+    }
+
+    .msg-row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .msg-avatar-box {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .msg-avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .msg-avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .online-dot {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--success);
+      border: 2px solid var(--bg-surface);
+    }
+
+    .msg-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .msg-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .msg-preview {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .msg-preview.unread {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .msg-row-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .msg-time-col {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .unread-badge {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--brand);
+    }
+
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 16px 0 8px;
+      font-weight: 600;
+    }
+
+    .section-title:first-child {
+      margin-top: 2px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .profile-card {
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .profile-meta {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .avatar-wrap-editable {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .avatar-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-accent);
+    }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-cam-badge {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #ffffff;
+      border: 2px solid var(--bg-surface);
+      display: grid;
+      place-items: center;
+    }
+
+    .metric-card {
+      margin-top: 10px;
+      padding: 15px 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .metric-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--brand-soft);
+      border: 1px solid var(--border-accent);
+      display: grid;
+      place-items: center;
+      color: #fb7185;
+      flex-shrink: 0;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .metric-value {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .metric-value.code-num {
+      font-size: 19px;
+      letter-spacing: 0.12em;
+      color: #fb7185;
+    }
+
+    .vnum-badge {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-surface-2);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .xp-pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--brand-soft);
+      border: 1px solid var(--border-accent);
+      color: #fda4af;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .xp-bar-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 9px;
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #fb7185, #e11d48);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .list-row {
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .list-row:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .list-row:last-child {
+      border-bottom: none;
+    }
+
+    .row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .row-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .row-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .row-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 2px;
+      font-size: 11px;
+    }
+
+    .toggle-pill span {
+      padding: 4px 9px;
+      border-radius: 999px;
+      color: var(--text-secondary);
+    }
+
+    .toggle-pill .on {
+      background: var(--brand);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .logout-row {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    /* Immersive TikTok-Style Video Feed */
+    .tt-immersive-stage {
+      position: relative;
+      flex: 1;
+      min-height: calc(100vh - 144px);
+      background: #07070b;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .tt-stage-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+      cursor: pointer;
+    }
+
+    .tt-fallback-banner {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 40%, rgba(244, 63, 94, 0.16), rgba(9, 9, 12, 0.96) 70%);
+    }
+
+    .tt-stage-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.58) 0%,
+        rgba(0, 0, 0, 0.06) 38%,
+        rgba(0, 0, 0, 0.14) 62%,
+        rgba(0, 0, 0, 0.86) 100%
+      );
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .tt-overlay-top {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 12px 14px 6px;
+    }
+
+    .tt-top-tab {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.68);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding-bottom: 4px;
+      border-bottom: 2px solid transparent;
+    }
+
+    .tt-top-tab.active {
+      color: #ffffff;
+      border-bottom-color: var(--brand);
+    }
+
+    .tt-sound-pill {
+      position: relative;
+      z-index: 4;
+      align-self: flex-start;
+      margin-left: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-subtle);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .tt-overlay-bottom-wrap {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 14px 18px;
+    }
+
+    .tt-left-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tt-creator-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .tt-caption-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.38;
+    }
+
+    .tt-music-text {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: #e5e7eb;
+      margin-top: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tt-nav-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tt-step-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-subtle);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .tt-right-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .tt-avatar-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background: var(--bg-surface-2);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .tt-avatar-plus {
+      position: absolute;
+      bottom: -6px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .tt-side-btn {
+      background: none;
+      border: none;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .tt-side-btn.active {
+      color: #fb7185;
+    }
+
+    .tt-side-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .tt-side-label {
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .gift-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .gift-choice-btn {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 11px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .gift-choice-btn:hover {
+      border-color: var(--brand);
+      transform: translateY(-1px);
+    }
+
+    .gift-badge-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fda4af;
+      background: var(--brand-soft);
+      border: 1px solid var(--border-accent);
+      padding: 2px 6px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+
+    .fab-plus {
+      position: fixed;
+      bottom: 84px;
+      right: max(18px, calc(50% - 222px));
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      border: none;
+      background: linear-gradient(135deg, #f43f5e, #be123c);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 24px rgba(225, 29, 72, 0.36);
+      cursor: pointer;
+      z-index: 15;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background: rgba(14, 13, 18, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 8px 4px;
+      z-index: 20;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: #fb7185;
+      font-weight: 600;
+    }
+
+    .center-scan-btn {
+      width: 52px;
+      height: 36px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #f43f5e, #be123c);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      margin: 0 auto;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.3);
+    }
+
+    /* Messenger Inside Chat View */
+    .chat-modal {
+      position: fixed;
+      inset: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      background: var(--bg-canvas);
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+    }
+
+    .chat-modal-head {
+      padding: 10px 14px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chat-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .back-arrow-btn {
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .chat-head-avatar {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .chat-head-avatar .msg-avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .chat-head-avatar .online-dot {
+      width: 10px;
+      height: 10px;
+      border-width: 2px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .date-divider {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      margin: 12px 0 6px;
+      text-transform: uppercase;
+    }
+
+    .msg-line {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+
+    .msg-line.me {
+      justify-content: flex-end;
+    }
+
+    .msg-line.other {
+      justify-content: flex-start;
+    }
+
+    .mini-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 10px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .mini-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .bubble {
+      max-width: 74%;
+      padding: 9px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.38;
+      word-wrap: break-word;
+    }
+
+    .bubble.me {
+      background: linear-gradient(135deg, #f43f5e, #be123c);
+      color: #ffffff;
+      border-bottom-right-radius: 5px;
+    }
+
+    .bubble.other {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-bottom-left-radius: 5px;
+    }
+
+    .bubble.thumb-bubble {
+      background: transparent;
+      border: none;
+      padding: 2px 6px;
+      font-size: 26px;
+      line-height: 1.1;
+    }
+
+    .chat-input-bar {
+      padding: 8px 10px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chat-quick-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .chat-pill-input {
+      flex: 1;
+      background: var(--bg-surface-2) !important;
+      border: 1px solid var(--border-subtle) !important;
+      border-radius: 12px !important;
+      padding: 9px 13px !important;
+      font-size: 14px !important;
+    }
+
+    .thumb-send-btn {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      color: #fb7185;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .send-arrow-btn {
+      background: var(--brand);
+      border: none;
+      color: #fff;
+      border-radius: 10px;
+      padding: 0 14px;
+      height: 36px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .info-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .info-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-accent);
+      border-radius: 18px;
+      padding: 18px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .qr-box {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 12px;
+      display: inline-block;
+      margin: 10px auto;
+    }
+
+    .qr-center {
+      text-align: center;
+      margin: 8px 0 12px;
+    }
+
+    .story-preview-img {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
+    }
+
+    .story-viewer-box {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+    }
+
+    .rank-pos {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--brand-soft);
+      border: 1px solid var(--border-accent);
+      color: #fda4af;
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .lock-screen-overlay {
+      position: fixed;
+      inset: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      background: rgba(9, 9, 12, 0.97);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- Top Slide-In Gift Toast Banner -->
+    <div id="giftToastBanner" class="gift-toast-banner">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <div id="giftToastGlyph" style="width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#fb7185,#be123c);display:grid;place-items:center;color:#fff;font-size:17px;flex-shrink:0;">♥</div>
+        <div style="min-width:0;">
+          <div id="giftToastTitle" style="font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Gift Received</div>
+          <div id="giftToastSub" class="tabular" style="font-size:11.5px;color:#fda4af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">+XP</div>
+        </div>
+      </div>
+      <span class="xp-pill tabular" id="giftToastBadge">Patron</span>
+    </div>
+
+    <!-- Center Glowing Gift Card + Floating Particles Overlay -->
+    <div id="giftAnimStage" class="gift-anim-stage">
+      <div id="giftParticlesLayer" style="position:absolute;inset:0;pointer-events:none;"></div>
+      <div class="gift-center-card">
+        <div id="giftBurstGlyph" class="gift-burst-icon">♥</div>
+        <span id="giftBurstTag" class="gift-badge-tag">RECOGNITION</span>
+        <div id="giftBurstLabel" style="font-size:18px;font-weight:800;color:#fff;margin-top:4px;">Heart Gift</div>
+        <div id="giftBurstFrom" style="font-size:12.5px;color:var(--text-secondary);margin-top:6px;">From Friend</div>
+        <div id="giftBurstXp" class="tabular" style="font-size:15px;font-weight:700;color:#fb7185;margin-top:8px;">+55 XP</div>
+      </div>
+    </div>
+
+    <!-- Hidden File Inputs -->
+    <input id="avatarFileInput" type="file" accept="image/*" style="display: none;" />
+    <input id="storyFileInput" type="file" accept="image/*,video/*" style="display: none;" />
+    <input id="chatMediaFileInput" type="file" accept="image/*,video/*,.pdf,.doc,.docx,.zip,.txt" style="display: none;" />
+    <input id="videoUploadInput" type="file" accept="video/*" style="display: none;" />
+
+    <!-- Real PIN App Security Lock Overlay -->
+    <div id="appLockOverlay" class="lock-screen-overlay">
+      <div class="auth-box">
+        <div class="auth-brand">
+          <div class="brand-mark">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <div class="auth-title">App Security Lock</div>
+        </div>
+        <div class="auth-sub">Enter your account PIN / password to unlock Let's Chat.</div>
+        <div class="field">
+          <label>Account PIN / Password</label>
+          <input id="unlockPinInput" type="password" placeholder="Enter PIN" />
+        </div>
+        <button id="btnUnlockApp" class="btn-primary" type="button">Unlock App</button>
+        <div id="unlockErrText" class="err-text"></div>
+      </div>
+    </div>
+
+    <!-- Auth Screen -->
+    <div id="authScreen" class="auth-screen">
+      <div class="auth-box">
+        <div class="auth-brand">
+          <div class="brand-mark">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </div>
+          <div class="auth-title">Let's Chat</div>
+        </div>
+        <div class="auth-sub">Sign in or create an account with your +880 phone number</div>
+
+        <div class="switch-row">
+          <button id="tabLogin" class="switch-btn active" type="button">Log In</button>
+          <button id="tabRegister" class="switch-btn" type="button">Sign Up</button>
+        </div>
+
+        <form id="authForm">
+          <div id="regNameField" class="field" style="display: none;">
+            <label>Your Name</label>
+            <input id="inputName" type="text" placeholder="e.g. Sohan Mia" />
+          </div>
+
+          <div class="field">
+            <label>Phone Number (+880)</label>
+            <div class="phone-wrap">
+              <div class="cc-box tabular">+880</div>
+              <input id="inputPhone" class="tabular" type="tel" placeholder="017XXXXXXXX" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Password / PIN (min 6 characters)</label>
+            <input id="inputPin" type="password" placeholder="••••••••" required />
+          </div>
+
+          <button id="authSubmit" class="btn-primary" type="submit">Log In</button>
+          <button id="btnForgotPassAuth" class="btn-secondary" type="button" data-forgot-password>Forgot Password?</button>
+          <div id="authError" class="err-text"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Main App Screen -->
+    <div id="mainApp" class="main-app">
+      <div class="top-header">
+        <div class="header-left">
+          <div class="brand-mark">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </div>
+          <span id="appHeaderTitle">Let's Chat</span>
+        </div>
+        <div class="header-actions">
+          <a class="apk-pill-link" href="https://github.com/mdsohanmia3373-del/lets-chat-android/releases" target="_blank" rel="noopener noreferrer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>APK</span>
+          </a>
+          <button id="btnQuickAdd" class="icon-btn" type="button" title="Add Friend">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <line x1="19" y1="8" x2="19" y2="14"></line>
+              <line x1="22" y1="11" x2="16" y2="11"></line>
+            </svg>
+          </button>
+          <button id="btnGridMenu" class="icon-btn" type="button" title="Virtual ID & QR">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="contentArea" class="content-area"></div>
+
+      <button id="fabPlus" class="fab-plus" type="button" title="Add">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+      </button>
+
+      <nav class="bottom-nav">
+        <button id="navChats" class="nav-item" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>Chats</span>
+        </button>
+        <button id="navFriends" class="nav-item" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span>Friends</span>
+        </button>
+        <button id="navScan" class="center-scan-btn" type="button" title="QR Scanner">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+            <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+            <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+            <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+            <line x1="7" y1="12" x2="17" y2="12"></line>
+          </svg>
+        </button>
+        <button id="navVideo" class="nav-item" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="23 7 16 12 23 17 23 7"></polygon>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+          </svg>
+          <span>Video</span>
+        </button>
+        <button id="navMe" class="nav-item active" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Me</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Messenger Inside Chat Modal -->
+    <div id="chatModal" class="chat-modal">
+      <div class="chat-modal-head">
+        <div class="chat-head-left">
+          <button id="closeChatModal" class="back-arrow-btn" type="button" title="Back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+          </button>
+          <div id="modalFriendAvatar" class="chat-head-avatar">
+            <div class="msg-avatar-inner">FR</div>
+            <span class="online-dot"></span>
+          </div>
+          <div>
+            <div id="modalFriendName" style="font-weight: 600; font-size: 14.5px;">Friend</div>
+            <div id="modalFriendPhone" class="tabular" style="font-size: 11.5px; color: var(--text-secondary);">Active now • +880...</div>
+          </div>
+        </div>
+        <button id="btnAttachMediaChat" class="icon-btn" type="button" title="Attach Media or File">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div id="chatMessages" class="chat-messages"></div>
+
+      <form id="chatSendForm" class="chat-input-bar">
+        <button id="btnChatFilePlus" class="chat-quick-btn" type="button" title="Attach File">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <button id="btnEmojiInsert" class="chat-quick-btn" type="button" title="Insert Smile">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+            <line x1="9" y1="9" x2="9.01" y2="9"></line>
+            <line x1="15" y1="9" x2="15.01" y2="9"></line>
+          </svg>
+        </button>
+        <input id="chatTextInput" class="chat-pill-input" type="text" placeholder="Write a message..." autocomplete="off" />
+        <button id="sendOrThumbBtn" class="thumb-send-btn" type="submit" title="Send Like">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+          </svg>
+        </button>
+      </form>
+    </div>
+
+    <!-- Info / Story / QR / Ranking Modal -->
+    <div id="infoModal" class="info-modal">
+      <div class="info-card">
+        <div id="infoModalTitle" style="font-size: 16px; font-weight: 700; margin-bottom: 10px;"></div>
+        <div id="infoModalBody" style="font-size: 13px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 14px;"></div>
+        <button id="closeInfoModal" class="btn-primary" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      updateDoc,
+      arrayUnion,
+      collection,
+      addDoc,
+      query,
+      orderBy,
+      limit,
+      onSnapshot,
+      serverTimestamp,
+      runTransaction
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDK2fTh9TrEqCKZrw7fucvXqDgYMH8Ix70",
+      authDomain: "lets-chat-4f853.firebaseapp.com",
+      projectId: "lets-chat-4f853",
+      storageBucket: "lets-chat-4f853.firebasestorage.app",
+      messagingSenderId: "288889662606",
+      appId: "1:288889662606:web:50db713603c6c6a1f56ddf"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const FRIEND_XP_PER_ADD = 4;
+    const FRIEND_XP_CAP = 20;
+
+    const BADGE_CATEGORIES = [
+      { id: "story", title: "Storyteller Badge" },
+      { id: "study", title: "Study Master Badge" },
+      { id: "fashion", title: "Fashion Studio Badge" },
+      { id: "humor", title: "Creator Spark Badge" }
+    ];
+
+    const GIFT_TIERS = [
+      { id: "rose", label: "Rose Gift", glyph: "❀", tag: "Bloom Tier", xp: 25, badge: "Rose Envoy" },
+      { id: "heart", label: "Heart Gift", glyph: "♥", tag: "Crimson Tier", xp: 55, badge: "Heart Patron" },
+      { id: "crown", label: "Royal Crown", glyph: "♛", tag: "Sovereign Tier", xp: 110, badge: "Royal Benefactor" },
+      { id: "diamond", label: "Diamond Gift", glyph: "◆", tag: "Apex Tier", xp: 220, badge: "Diamond Legend" }
+    ];
+
+    const BUILTIN_SONGS = [
+      { id: "s1", title: "Midnight Pulse • Lo-Fi Beat", artist: "Let's Chat Studio" },
+      { id: "s2", title: "Dhaka Evening • Acoustic Vibe", artist: "Sohan Audio" },
+      { id: "s3", title: "Neon Rush • Synth Pop", artist: "Apex Sound" },
+      { id: "s4", title: "Morning Calm • Piano Loop", artist: "Study Beats" }
+    ];
+
+    const FALLBACK_VIDEO_URLS = [
+      "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+      "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+      "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+    ];
+
+    const DEFAULT_VIDEOS = [
+      {
+        id: "vid_seed_1",
+        title: "Featured Short Clip • Let's Chat Feed",
+        soundName: "Midnight Pulse • Lo-Fi Beat",
+        category: "fashion",
+        creatorName: "Ariyan Studio",
+        creatorPhone: "+8801700000003",
+        creatorVNum: "0003",
+        videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        likes: 41,
+        commentsCount: 9,
+        bookmarksCount: 3,
+        sharesCount: 1,
+        giftsXp: 110
+      },
+      {
+        id: "vid_seed_2",
+        title: "Evening Story & Visuals in Short Video",
+        soundName: "Dhaka Evening • Acoustic Vibe",
+        category: "story",
+        creatorName: "Let's Chat Creator",
+        creatorPhone: "+8801700000001",
+        creatorVNum: "0001",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+        likes: 28,
+        commentsCount: 6,
+        bookmarksCount: 4,
+        sharesCount: 2,
+        giftsXp: 55
+      },
+      {
+        id: "vid_seed_3",
+        title: "Quick Focus & Smart Tips Clip",
+        soundName: "Morning Calm • Piano Loop",
+        category: "study",
+        creatorName: "Study Hub",
+        creatorPhone: "+8801700000002",
+        creatorVNum: "0002",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+        likes: 34,
+        commentsCount: 5,
+        bookmarksCount: 7,
+        sharesCount: 3,
+        giftsXp: 220
+      }
+    ];
+
+    let authMode = "login";
+    let currentTab = "me";
+    let videoSubTab = "foryou";
+    let activeVideoIndex = 0;
+    let me = null;
+    let lastSeenGiftAlertId = "";
+    let friendsCache = [];
+    let usersLiveMap = {};
+    let chatSummaryMap = {};
+    let storiesMap = {};
+    let videosList = [...DEFAULT_VIDEOS];
+    let localVideoSessionMap = {};
+    let localAudioSessionMap = {};
+    let activeStoryAudioPlayer = null;
+    let videoCommentsMap = {};
+    let likedVideoIds = new Set();
+    let savedVideoIds = new Set();
+    let friendListeners = {};
+    let chatRoomListeners = {};
+    let storyListeners = {};
+    let unsubVideos = null;
+    let unsubUsersFeed = null;
+    let activeChatFriend = null;
+    let unsubUser = null;
+    let unsubMsgs = null;
+    let appLockEnabled = true;
+
+    const authScreen = document.getElementById("authScreen");
+    const mainApp = document.getElementById("mainApp");
+    const tabLogin = document.getElementById("tabLogin");
+    const tabRegister = document.getElementById("tabRegister");
+    const regNameField = document.getElementById("regNameField");
+    const inputName = document.getElementById("inputName");
+    const inputPhone = document.getElementById("inputPhone");
+    const inputPin = document.getElementById("inputPin");
+    const authForm = document.getElementById("authForm");
+    const authSubmit = document.getElementById("authSubmit");
+    const authError = document.getElementById("authError");
+    const contentArea = document.getElementById("contentArea");
+
+    const avatarFileInput = document.getElementById("avatarFileInput");
+    const storyFileInput = document.getElementById("storyFileInput");
+    const chatMediaFileInput = document.getElementById("chatMediaFileInput");
+    const videoUploadInput = document.getElementById("videoUploadInput");
+
+    const chatModal = document.getElementById("chatModal");
+    const modalFriendAvatar = document.getElementById("modalFriendAvatar");
+    const modalFriendName = document.getElementById("modalFriendName");
+    const modalFriendPhone = document.getElementById("modalFriendPhone");
+    const chatMessages = document.getElementById("chatMessages");
+    const chatSendForm = document.getElementById("chatSendForm");
+    const chatTextInput = document.getElementById("chatTextInput");
+    const sendOrThumbBtn = document.getElementById("sendOrThumbBtn");
+
+    const infoModal = document.getElementById("infoModal");
+    const infoModalTitle = document.getElementById("infoModalTitle");
+    const infoModalBody = document.getElementById("infoModalBody");
+
+    const appLockOverlay = document.getElementById("appLockOverlay");
+    const unlockPinInput = document.getElementById("unlockPinInput");
+    const unlockErrText = document.getElementById("unlockErrText");
+
+    const giftToastBanner = document.getElementById("giftToastBanner");
+    const giftAnimStage = document.getElementById("giftAnimStage");
+    const giftParticlesLayer = document.getElementById("giftParticlesLayer");
+
+    function playGiftCelebrationAnimation(alertPayload, isSenderView = false) {
+      const glyph = alertPayload.glyph || "♥";
+      const label = alertPayload.giftLabel || "Gift";
+      const badge = alertPayload.badgeTitle || "Patron";
+      const xpVal = Number(alertPayload.xpValue || 25);
+      const fromText = isSenderView
+        ? `Sent to ${alertPayload.recipientName || "Creator"} (${alertPayload.recipientVNum || "0001"})`
+        : `From ${alertPayload.senderName || "Friend"} (${alertPayload.senderVNum || "0001"})`;
+
+      document.getElementById("giftToastGlyph").textContent = glyph;
+      document.getElementById("giftToastTitle").textContent = isSenderView
+        ? `${label} Sent to ${alertPayload.recipientName || "Creator"}`
+        : `${alertPayload.senderName || "Friend"} sent ${label}`;
+      document.getElementById("giftToastSub").textContent = `${fromText} • +${xpVal} XP`;
+      document.getElementById("giftToastBadge").textContent = badge;
+
+      giftToastBanner.classList.remove("show");
+      void giftToastBanner.offsetWidth;
+      giftToastBanner.classList.add("show");
+
+      document.getElementById("giftBurstGlyph").textContent = glyph;
+      document.getElementById("giftBurstTag").textContent = badge;
+      document.getElementById("giftBurstLabel").textContent = label;
+      document.getElementById("giftBurstFrom").textContent = fromText;
+      document.getElementById("giftBurstXp").textContent = `+${xpVal} XP`;
+
+      giftParticlesLayer.innerHTML = "";
+      const glyphs = [glyph, "✦", "♥", "♛", "◆"];
+      for (let i = 0; i < 16; i++) {
+        const p = document.createElement("span");
+        p.className = "gift-particle";
+        p.textContent = glyphs[i % glyphs.length];
+        const leftPct = 15 + Math.random() * 70;
+        const topPct = 45 + Math.random() * 35;
+        const dx = (Math.random() - 0.5) * 140;
+        const dy = -(90 + Math.random() * 140);
+        p.style.left = `${leftPct}%`;
+        p.style.top = `${topPct}%`;
+        p.style.setProperty("--dx", `${dx}px`);
+        p.style.setProperty("--dy", `${dy}px`);
+        p.style.animationDelay = `${(i % 5) * 0.08}s`;
+        giftParticlesLayer.appendChild(p);
+      }
+
+      giftAnimStage.classList.remove("active");
+      void giftAnimStage.offsetWidth;
+      giftAnimStage.classList.add("active");
+
+      clearTimeout(window.__giftAnimTimer);
+      window.__giftAnimTimer = setTimeout(() => {
+        giftAnimStage.classList.remove("active");
+        giftParticlesLayer.innerHTML = "";
+      }, 2100);
+
+      clearTimeout(window.__giftToastTimer);
+      window.__giftToastTimer = setTimeout(() => {
+        giftToastBanner.classList.remove("show");
+      }, 3600);
+    }
+
+    function stopStoryAudioPreview() {
+      if (activeStoryAudioPlayer) {
+        try {
+          activeStoryAudioPlayer.pause();
+        } catch (e) {}
+        activeStoryAudioPlayer = null;
+      }
+    }
+
+    function showInfo(title, htmlBody) {
+      stopStoryAudioPreview();
+      infoModalTitle.textContent = title;
+      infoModalBody.innerHTML = htmlBody;
+      infoModal.style.display = "flex";
+    }
+
+    document.getElementById("closeInfoModal").addEventListener("click", () => {
+      stopStoryAudioPreview();
+      infoModal.style.display = "none";
+    });
+
+    function normalizeBDPhone(raw) {
+      let d = (raw || "").replace(/\D/g, "");
+      if (d.startsWith("880")) d = d.slice(3);
+      if (d.startsWith("0")) d = d.slice(1);
+      if (!/^1[3-9]\d{8}$/.test(d)) return null;
+      return "+880" + d;
+    }
+
+    async function hashPin(pin) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pin));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function formatVirtualNumber(rawNum) {
+      const n = Number(rawNum);
+      if (!Number.isFinite(n) || n <= 0) return "0001";
+      return String(Math.floor(n)).padStart(4, "0");
+    }
+
+    async function getNextVirtualNumber() {
+      const counterRef = doc(db, "counters", "users");
+      return await runTransaction(db, async (transaction) => {
+        const counterSnap = await transaction.get(counterRef);
+        const currentLast = counterSnap.exists() ? (counterSnap.data().lastNumber || 0) : 0;
+        const nextNum = currentLast + 1;
+        transaction.set(counterRef, { lastNumber: nextNum }, { merge: true });
+        return nextNum;
+      });
+    }
+
+    async function ensureUserHasVirtualNumber(userObj) {
+      const currentNum = Number(userObj.virtualNumber);
+      if (Number.isFinite(currentNum) && currentNum > 0) {
+        return userObj;
+      }
+      const nextNum = await getNextVirtualNumber();
+      const formatted = formatVirtualNumber(nextNum);
+      const updated = {
+        ...userObj,
+        virtualNumber: nextNum,
+        virtualCode: formatted,
+        chatId: "letchat_" + formatted
+      };
+      await updateDoc(doc(db, "users", userObj.phone), {
+        virtualNumber: nextNum,
+        virtualCode: formatted,
+        chatId: "letchat_" + formatted
+      });
+      return updated;
+    }
+
+    function xpRequiredForLevel(level) {
+      return Math.round(120 * Math.pow(1.65, Math.max(0, level - 1)));
+    }
+
+    function computeUserGiftAndXp(userObj) {
+      const giftXp = Number(userObj?.giftXp || 0);
+      const totalXp = Number(userObj?.xp || 0) + giftXp;
+
+      let level = 1;
+      let cumulativeReq = 0;
+      let currentStepReq = xpRequiredForLevel(1);
+      while (totalXp >= cumulativeReq + currentStepReq && level < 50) {
+        cumulativeReq += currentStepReq;
+        level++;
+        currentStepReq = xpRequiredForLevel(level);
+      }
+
+      const intoLevel = Math.max(0, totalXp - cumulativeReq);
+      const pct = Math.min(100, Math.round((intoLevel / Math.max(1, currentStepReq)) * 100));
+
+      const giftLevel = Math.max(1, Math.floor(giftXp / 100) + 1);
+      const isDivine = level >= 8 || totalXp >= 1500;
+      const rankLabel = isDivine ? "Apex Trial" : `Trial Lv.${level}`;
+      const giftRankLabel = `Gift Lv.${giftLevel}`;
+
+      const catXp = Object.assign(
+        { story: 0, study: 0, fashion: 0, humor: 0 },
+        userObj?.categoryXp || {}
+      );
+      const topCat =
+        [...BADGE_CATEGORIES].sort((a, b) => Number(catXp[b.id] || 0) - Number(catXp[a.id] || 0))[0] ||
+        BADGE_CATEGORIES[0];
+
+      return {
+        totalXp,
+        giftXp,
+        level,
+        nextLevelXp: cumulativeReq + currentStepReq,
+        giftLevel,
+        isDivine,
+        rankLabel,
+        giftRankLabel,
+        pct,
+        topBadgeTitle: topCat.title
+      };
+    }
+
+    async function awardXpAndGift(targetPhone, categoryId, xpGain, giftGain) {
+      if (!targetPhone) return;
+      const catKey = BADGE_CATEGORIES.some((c) => c.id === categoryId) ? categoryId : "story";
+      const ref = doc(db, "users", targetPhone);
+      try {
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists()) return;
+          const data = snap.data();
+          const nextXp = Number(data.xp || 0) + Number(xpGain || 0);
+          const nextGiftXp = Number(data.giftXp || 0) + Number(giftGain || 0);
+          const prevCat = Number(data.categoryXp?.[catKey] || 0);
+          tx.set(
+            ref,
+            {
+              xp: nextXp,
+              giftXp: nextGiftXp,
+              categoryXp: {
+                story: Number(data.categoryXp?.story || 0) + (catKey === "story" ? Number(xpGain || 0) : 0),
+                study: Number(data.categoryXp?.study || 0) + (catKey === "study" ? Number(xpGain || 0) : 0),
+                fashion: Number(data.categoryXp?.fashion || 0) + (catKey === "fashion" ? Number(xpGain || 0) : 0),
+                humor: Number(data.categoryXp?.humor || 0) + (catKey === "humor" ? Number(xpGain || 0) : 0),
+                [catKey]: prevCat + Number(xpGain || 0)
+              }
+            },
+            { merge: true }
+          );
+        });
+      } catch (e) {
+        if (me && targetPhone === me.phone) {
+          me = {
+            ...me,
+            xp: Number(me.xp || 0) + Number(xpGain || 0),
+            giftXp: Number(me.giftXp || 0) + Number(giftGain || 0)
+          };
+        }
+      }
+    }
+
+    async function recordGiftRecognition(recipientPhone, giftObj, senderUser, recipientMeta = {}) {
+      if (!recipientPhone || !senderUser) return;
+      const alertId = "gift_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      const entry = {
+        id: alertId,
+        giftId: giftObj.id,
+        giftLabel: giftObj.label,
+        glyph: giftObj.glyph || "♥",
+        badgeTitle: giftObj.badge,
+        xpValue: giftObj.xp,
+        senderName: senderUser.name,
+        senderVNum: formatVirtualNumber(senderUser.virtualNumber),
+        senderPhone: senderUser.phone,
+        recipientName: recipientMeta.recipientName || recipientPhone,
+        recipientVNum: recipientMeta.recipientVNum || "0001",
+        createdAtMs: Date.now()
+      };
+      try {
+        await updateDoc(doc(db, "users", recipientPhone), {
+          receivedGifts: arrayUnion(entry),
+          latestGiftAlert: entry
+        });
+      } catch (e) {}
+      if (me && recipientPhone === me.phone) {
+        me = {
+          ...me,
+          receivedGifts: [...(me.receivedGifts || []), entry],
+          latestGiftAlert: entry
+        };
+      }
+      return entry;
+    }
+
+    function compressImageToDataUrl(file, maxSize, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > h && w > maxSize) {
+              h = Math.round((h * maxSize) / w);
+              w = maxSize;
+            } else if (h >= w && h > maxSize) {
+              w = Math.round((w * maxSize) / h);
+              h = maxSize;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderAvatarContent(name, avatarUrl) {
+      if (avatarUrl) {
+        return `<img src="${esc(avatarUrl)}" alt="${esc(name)}" />`;
+      }
+      return initials(name);
+    }
+
+    function buildQrSvg(payloadText) {
+      const size = 21;
+      let seed = 2166136261;
+      for (let i = 0; i < payloadText.length; i++) {
+        seed ^= payloadText.charCodeAt(i);
+        seed = Math.imul(seed, 16777619);
+      }
+
+      function isFinder(r, c) {
+        const boxes = [
+          [0, 0],
+          [0, size - 7],
+          [size - 7, 0]
+        ];
+        for (const [br, bc] of boxes) {
+          if (r >= br && r < br + 7 && c >= bc && c < bc + 7) {
+            const ir = r - br;
+            const ic = c - bc;
+            if (ir === 0 || ir === 6 || ic === 0 || ic === 6) return true;
+            if (ir >= 2 && ir <= 4 && ic >= 2 && ic <= 4) return true;
+            return false;
+          }
+        }
+        return null;
+      }
+
+      let rects = "";
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const f = isFinder(r, c);
+          let dark = false;
+          if (f === true) {
+            dark = true;
+          } else if (f === false) {
+            dark = false;
+          } else {
+            seed = (seed * 1664525 + 1013904223) >>> 0;
+            dark = (seed & 1) === 1;
+          }
+          if (dark) {
+            rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#0b1218"/>`;
+          }
+        }
+      }
+
+      return `
+        <div class="qr-center">
+          <div class="qr-box">
+            <svg viewBox="0 0 ${size} ${size}" width="148" height="148" shape-rendering="crispEdges">
+              ${rects}
+            </svg>
+          </div>
+        </div>
+      `;
+    }
+
+    function openQrModalForUser(u) {
+      const vNum = formatVirtualNumber(u.virtualNumber);
+      showInfo(
+        "Virtual ID & QR Code",
+        `
+          ${buildQrSvg(`${u.phone}|${vNum}|${u.name}`)}
+          <div style="text-align:center;">
+            Name: <b style="color:#fff;">${esc(u.name)}</b><br>
+            Virtual ID: <b class="tabular" style="color:#fb7185;">${esc(vNum)}</b><br>
+            Phone: <b class="tabular" style="color:#fff;">${esc(u.phone)}</b>
+          </div>
+        `
+      );
+    }
+
+    function roomId(a, b) {
+      return [a, b].sort().join("_");
+    }
+
+    function initials(name) {
+      const parts = (name || "LC").trim().split(/\s+/);
+      return ((parts[0]?.[0] || "") + (parts[1]?.[0] || parts[0]?.[1] || "")).toUpperCase() || "LC";
+    }
+
+    function formatMsgTime(ts) {
+      if (!ts || !ts.toDate) return "";
+      const d = ts.toDate();
+      const now = new Date();
+      const sameDay =
+        d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate();
+
+      if (sameDay) {
+        return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
+      const diffDays = Math.floor((now - d) / (1000 * 60 * 60 * 24));
+      if (diffDays < 7) {
+        return d.toLocaleDateString([], { weekday: "short" });
+      }
+      return d.toLocaleDateString([], { month: "short", day: "numeric" });
+    }
+
+    function formatDateDivider(ts) {
+      if (!ts || !ts.toDate) return "";
+      const d = ts.toDate();
+      const now = new Date();
+      const sameDay =
+        d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate();
+      if (sameDay) {
+        return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
+      const wd = d.toLocaleDateString("en-US", { weekday: "short" }).toUpperCase();
+      const md = d.toLocaleDateString("en-US", { month: "short", day: "numeric" }).toUpperCase();
+      const tm = d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+      const diffDays = Math.floor((now - d) / (1000 * 60 * 60 * 24));
+      return diffDays < 7 ? `${wd} AT ${tm}` : `${md} AT ${tm}`;
+    }
+
+    function getLastReadKey(friendPhone) {
+      return `lets_chat_last_read_${me?.phone || ""}_${friendPhone}`;
+    }
+
+    window.openPhoneVerifiedResetModal = function (prefillPhone) {
+      const defaultRaw = prefillPhone || inputPhone.value || "";
+      showInfo(
+        "Reset Password • Phone Verification",
+        `
+          <p style="margin-bottom:10px;">Verify your registered +880 phone number first to set a new PIN / password.</p>
+          <div class="field">
+            <label>Registered Phone Number (+880)</label>
+            <input id="resetVerifyPhone" class="tabular" type="tel" value="${esc(defaultRaw)}" placeholder="017XXXXXXXX" />
+          </div>
+          <div id="resetCodeStep" style="display:none;">
+            <div class="field">
+              <label>Verification Code (6-digit)</label>
+              <input id="resetVerifyCode" class="tabular" type="text" maxlength="6" placeholder="Enter 6-digit code" />
+            </div>
+            <div class="field">
+              <label>New Password / PIN (min 6 characters)</label>
+              <input id="resetNewPin" type="password" placeholder="New PIN / password" />
+            </div>
+          </div>
+          <button id="btnSendResetCode" class="btn-secondary" type="button">Send Verification Code</button>
+          <button id="btnConfirmResetPin" class="btn-primary" type="button" style="display:none;margin-top:8px;">Verify & Reset Password</button>
+          <div id="resetStatusMsg" class="err-text"></div>
+        `
+      );
+
+      setTimeout(() => {
+        let generatedOtp = "";
+        let verifiedTargetPhone = "";
+
+        const phoneInp = document.getElementById("resetVerifyPhone");
+        const stepBox = document.getElementById("resetCodeStep");
+        const codeInp = document.getElementById("resetVerifyCode");
+        const newPinInp = document.getElementById("resetNewPin");
+        const sendBtn = document.getElementById("btnSendResetCode");
+        const confirmBtn = document.getElementById("btnConfirmResetPin");
+        const statusEl = document.getElementById("resetStatusMsg");
+
+        sendBtn?.addEventListener("click", async () => {
+          const norm = normalizeBDPhone(phoneInp?.value || "");
+          if (!norm) {
+            statusEl.style.color = "var(--danger)";
+            statusEl.textContent = "Enter a valid +880 phone number.";
+            return;
+          }
+          const snap = await getDoc(doc(db, "users", norm));
+          if (!snap.exists()) {
+            statusEl.style.color = "var(--danger)";
+            statusEl.textContent = "No account found for this phone number.";
+            return;
+          }
+          verifiedTargetPhone = norm;
+          generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+          stepBox.style.display = "block";
+          confirmBtn.style.display = "block";
+          statusEl.style.color = "var(--success)";
+          statusEl.textContent = `Verification code sent to ${norm}: ${generatedOtp}`;
+        });
+
+        confirmBtn?.addEventListener("click", async () => {
+          const enteredCode = (codeInp?.value || "").trim();
+          const newPin = (newPinInp?.value || "").trim();
+          if (!verifiedTargetPhone || !generatedOtp) {
+            statusEl.style.color = "var(--danger)";
+            statusEl.textContent = "Send and verify your phone number code first.";
+            return;
+          }
+          if (enteredCode !== generatedOtp) {
+            statusEl.style.color = "var(--danger)";
+            statusEl.textContent = "Invalid verification code. Phone verification required.";
+            return;
+          }
+          if (newPin.length < 6) {
+            statusEl.style.color = "var(--danger)";
+            statusEl.textContent = "New PIN / password must be at least 6 characters.";
+            return;
+          }
+          const newHash = await hashPin(newPin);
+          await updateDoc(doc(db, "users", verifiedTargetPhone), { pinHash: newHash });
+          infoModal.style.display = "none";
+          showInfo("Password Updated", `Password / PIN verified and reset for <b class="tabular" style="color:#fff;">${esc(verifiedTargetPhone)}</b>.`);
+        });
+      }, 30);
+    };
+
+    document.getElementById("btnForgotPassAuth").addEventListener("click", () => {
+      window.openPhoneVerifiedResetModal(inputPhone.value);
+    });
+
+    document.getElementById("btnUnlockApp").addEventListener("click", async () => {
+      const typed = (unlockPinInput.value || "").trim();
+      if (!me || typed.length < 6) {
+        unlockErrText.textContent = "Enter your 6+ character PIN.";
+        return;
+      }
+      const typedHash = await hashPin(typed);
+      if (typedHash === me.pinHash) {
+        unlockPinInput.value = "";
+        unlockErrText.textContent = "";
+        appLockOverlay.style.display = "none";
+      } else {
+        unlockErrText.textContent = "Incorrect PIN. Try again.";
+      }
+    });
+
+    tabLogin.addEventListener("click", () => {
+      authMode = "login";
+      tabLogin.classList.add("active");
+      tabRegister.classList.remove("active");
+      regNameField.style.display = "none";
+      authSubmit.textContent = "Log In";
+      authError.textContent = "";
+    });
+
+    tabRegister.addEventListener("click", () => {
+      authMode = "register";
+      tabRegister.classList.add("active");
+      tabLogin.classList.remove("active");
+      regNameField.style.display = "block";
+      authSubmit.textContent = "Create Account";
+      authError.textContent = "";
+    });
+
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      authError.textContent = "Please wait...";
+      const phone = normalizeBDPhone(inputPhone.value);
+      const pin = inputPin.value.trim();
+      const name = inputName.value.trim();
+
+      if (!phone) {
+        authError.textContent = "Enter a valid phone number (e.g. 017XXXXXXXX).";
+        return;
+      }
+      if (pin.length < 6) {
+        authError.textContent = "Password / PIN must be at least 6 characters.";
+        return;
+      }
+
+      try {
+        const ref = doc(db, "users", phone);
+        const snap = await getDoc(ref);
+        const pinHash = await hashPin(pin);
+
+        if (authMode === "register") {
+          if (!name) {
+            authError.textContent = "Please enter your name.";
+            return;
+          }
+          if (snap.exists()) {
+            authError.textContent = "This phone number is already registered. Please log in.";
+            return;
+          }
+
+          const virtualNumber = await getNextVirtualNumber();
+          const formattedVNum = formatVirtualNumber(virtualNumber);
+          const userObj = {
+            name,
+            virtualNumber,
+            virtualCode: formattedVNum,
+            chatId: "letchat_" + formattedVNum,
+            phone,
+            avatarUrl: "",
+            note: "",
+            xp: 0,
+            giftXp: 0,
+            friendXpEarned: 0,
+            receivedGifts: [],
+            latestGiftAlert: null,
+            categoryXp: { story: 0, study: 0, fashion: 0, humor: 0 },
+            pinHash,
+            friends: [],
+            createdAt: new Date().toISOString()
+          };
+          await setDoc(ref, userObj);
+          startSession(userObj);
+        } else {
+          if (!snap.exists()) {
+            authError.textContent = "Account not found. Please sign up.";
+            return;
+          }
+          const data = snap.data();
+          if (data.pinHash !== pinHash) {
+            authError.textContent = "Incorrect password or PIN.";
+            return;
+          }
+          const fixedUser = await ensureUserHasVirtualNumber(data);
+          startSession(fixedUser);
+        }
+      } catch (err) {
+        console.error(err);
+        authError.textContent = "Unable to connect to server.";
+      }
+    });
+
+    function clearFriendListeners() {
+      Object.values(friendListeners).forEach((fn) => fn && fn());
+      Object.values(chatRoomListeners).forEach((fn) => fn && fn());
+      Object.values(storyListeners).forEach((fn) => fn && fn());
+      if (unsubVideos) unsubVideos();
+      if (unsubUsersFeed) unsubUsersFeed();
+      friendListeners = {};
+      chatRoomListeners = {};
+      storyListeners = {};
+      unsubVideos = null;
+      unsubUsersFeed = null;
+    }
+
+    function attachStoryListenerForPhone(targetPhone) {
+      if (storyListeners[targetPhone]) return;
+      storyListeners[targetPhone] = onSnapshot(doc(db, "stories", targetPhone), (sSnap) => {
+        if (!sSnap.exists()) {
+          delete storiesMap[targetPhone];
+        } else {
+          const s = sSnap.data();
+          const createdMs = Number(s.createdAtMs || 0);
+          const isFresh = Date.now() - createdMs < 24 * 60 * 60 * 1000;
+          if (isFresh && (s.text || s.imageData || s.videoUrl || s.songTitle)) {
+            storiesMap[targetPhone] = s;
+          } else {
+            delete storiesMap[targetPhone];
+          }
+        }
+        if (currentTab === "chats") {
+          renderActiveTab();
+        }
+      });
+    }
+
+    function mergeVideosWithDefaults(remoteVids) {
+      const merged = [...remoteVids];
+      DEFAULT_VIDEOS.forEach((def) => {
+        if (!merged.some((item) => item.id === def.id)) {
+          merged.push(def);
+        }
+      });
+      return merged.map((item) => {
+        if (localVideoSessionMap[item.id]) {
+          return { ...item, videoUrl: localVideoSessionMap[item.id] };
+        }
+        return item;
+      });
+    }
+
+    function attachVideosAndLiveLevelsListener() {
+      if (!unsubUsersFeed) {
+        unsubUsersFeed = onSnapshot(collection(db, "users"), (uSnap) => {
+          const nextMap = {};
+          uSnap.forEach((docItem) => {
+            nextMap[docItem.id] = docItem.data();
+          });
+          usersLiveMap = nextMap;
+          if (currentTab === "video" || currentTab === "me") {
+            renderActiveTab();
+          }
+        });
+      }
+
+      if (!unsubVideos) {
+        const qVid = query(collection(db, "videos"), orderBy("createdAtMs", "desc"), limit(30));
+        unsubVideos = onSnapshot(
+          qVid,
+          (snap) => {
+            const remoteVids = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            videosList = mergeVideosWithDefaults(remoteVids);
+            if (activeVideoIndex >= videosList.length) activeVideoIndex = 0;
+            if (currentTab === "video" || currentTab === "me") {
+              renderActiveTab();
+            }
+          },
+          () => {
+            videosList = mergeVideosWithDefaults([]);
+            if (currentTab === "video" || currentTab === "me") {
+              renderActiveTab();
+            }
+          }
+        );
+      }
+    }
+
+    function startSession(userData) {
+      me = userData;
+      window.me = userData;
+      usersLiveMap[userData.phone] = userData;
+      lastSeenGiftAlertId = userData.latestGiftAlert?.id || "";
+
+      try {
+        likedVideoIds = new Set(JSON.parse(localStorage.getItem(`letschat_liked_vids_${userData.phone}`) || "[]"));
+        savedVideoIds = new Set(JSON.parse(localStorage.getItem(`letschat_saved_vids_${userData.phone}`) || "[]"));
+      } catch (e) {
+        likedVideoIds = new Set();
+        savedVideoIds = new Set();
+      }
+
+      localStorage.setItem("lets_chat_phone", userData.phone);
+      localStorage.setItem(
+        "letschat_user",
+        `${userData.name}|${formatVirtualNumber(userData.virtualNumber)}|${userData.phone}`
+      );
+      authScreen.style.display = "none";
+      mainApp.style.display = "flex";
+
+      attachStoryListenerForPhone(userData.phone);
+      attachVideosAndLiveLevelsListener();
+
+      if (unsubUser) unsubUser();
+      unsubUser = onSnapshot(doc(db, "users", userData.phone), async (snap) => {
+        if (snap.exists()) {
+          const prevAlertId = lastSeenGiftAlertId;
+          me = await ensureUserHasVirtualNumber(snap.data());
+          window.me = me;
+          usersLiveMap[me.phone] = me;
+
+          const incomingAlert = me.latestGiftAlert;
+          if (
+            incomingAlert &&
+            incomingAlert.id &&
+            incomingAlert.id !== prevAlertId &&
+            incomingAlert.senderPhone !== me.phone
+          ) {
+            lastSeenGiftAlertId = incomingAlert.id;
+            playGiftCelebrationAnimation(incomingAlert, false);
+          } else if (incomingAlert?.id) {
+            lastSeenGiftAlertId = incomingAlert.id;
+          }
+
+          attachStoryListenerForPhone(me.phone);
+          syncFriendsAndRooms(me.friends || []);
+          renderActiveTab();
+        }
+      });
+    }
+
+    function syncFriendsAndRooms(friendPhones) {
+      const targetSet = new Set(friendPhones);
+
+      Object.keys(friendListeners).forEach((p) => {
+        if (!targetSet.has(p)) {
+          friendListeners[p]();
+          delete friendListeners[p];
+        }
+      });
+      Object.keys(chatRoomListeners).forEach((p) => {
+        if (!targetSet.has(p)) {
+          chatRoomListeners[p]();
+          delete chatRoomListeners[p];
+        }
+      });
+      Object.keys(storyListeners).forEach((p) => {
+        if (p !== me.phone && !targetSet.has(p)) {
+          storyListeners[p]();
+          delete storyListeners[p];
+          delete storiesMap[p];
+        }
+      });
+
+      friendPhones.forEach((fPhone) => {
+        attachStoryListenerForPhone(fPhone);
+
+        if (!friendListeners[fPhone]) {
+          friendListeners[fPhone] = onSnapshot(doc(db, "users", fPhone), (fSnap) => {
+            const fData = fSnap.exists()
+              ? fSnap.data()
+              : { name: fPhone, phone: fPhone, virtualNumber: 1, note: "", avatarUrl: "" };
+
+            usersLiveMap[fPhone] = fData;
+            const idx = friendsCache.findIndex((x) => x.phone === fPhone);
+            if (idx >= 0) friendsCache[idx] = fData;
+            else friendsCache.push(fData);
+
+            if (currentTab === "chats" || currentTab === "friends") {
+              renderActiveTab();
+            }
+          });
+        }
+
+        if (!chatRoomListeners[fPhone]) {
+          const qRoom = query(
+            collection(db, "chats", roomId(me.phone, fPhone), "messages"),
+            orderBy("createdAt", "desc"),
+            limit(30)
+          );
+          chatRoomListeners[fPhone] = onSnapshot(qRoom, (mSnap) => {
+            if (mSnap.empty) {
+              chatSummaryMap[fPhone] = null;
+            } else {
+              const docs = mSnap.docs.map((d) => d.data());
+              const latest = docs[0];
+              const lastReadMs = Number(localStorage.getItem(getLastReadKey(fPhone)) || 0);
+              const isOpenNow = activeChatFriend && activeChatFriend.phone === fPhone;
+
+              let unreadCount = 0;
+              if (!isOpenNow) {
+                for (const msg of docs) {
+                  if (msg.senderPhone !== me.phone) {
+                    const msgMs = msg.createdAt?.toMillis ? msg.createdAt.toMillis() : Date.now();
+                    if (msgMs > lastReadMs) unreadCount++;
+                  }
+                }
+              }
+
+              chatSummaryMap[fPhone] = {
+                lastText: latest.text || "",
+                lastSenderPhone: latest.senderPhone || "",
+                lastTime: latest.createdAt || null,
+                unreadCount
+              };
+            }
+
+            if (currentTab === "chats") {
+              renderActiveTab();
+            }
+          });
+        }
+      });
+    }
+
+    function setTab(tab) {
+      currentTab = tab;
+      contentArea.classList.toggle("video-mode", tab === "video");
+      ["chats", "friends", "video", "me"].forEach((t) => {
+        const cap = t[0].toUpperCase() + t.slice(1);
+        const navEl = document.getElementById("nav" + cap);
+        if (navEl) navEl.classList.toggle("active", t === tab);
+      });
+      renderActiveTab();
+    }
+
+    document.getElementById("navChats").addEventListener("click", () => setTab("chats"));
+    document.getElementById("navFriends").addEventListener("click", () => setTab("friends"));
+    document.getElementById("navVideo").addEventListener("click", () => setTab("video"));
+    document.getElementById("navMe").addEventListener("click", () => setTab("me"));
+
+    function openAddVideoModal() {
+      let pickedVideoUrl = "";
+      let pickedFileName = "";
+      let pickedSongLabel = BUILTIN_SONGS[0].title;
+
+      showInfo(
+        "Post Short Video",
+        `
+          <div class="field">
+            <label>Caption</label>
+            <input id="vidTitleInput" type="text" placeholder="Write a caption..." />
+          </div>
+          <div class="field">
+            <label>Badge Category</label>
+            <select id="vidCategorySelect">
+              <option value="fashion">Fashion Studio Badge</option>
+              <option value="story">Storyteller Badge</option>
+              <option value="study">Study Master Badge</option>
+              <option value="humor">Creator Spark Badge</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Song / Sound Track</label>
+            <select id="vidSongSelect">
+              ${BUILTIN_SONGS.map((s) => `<option value="${esc(s.title)}">${esc(s.title)} — ${esc(s.artist)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="field">
+            <label>Direct Video Link (MP4 / WebM) or Choose File</label>
+            <input id="vidUrlInput" type="url" placeholder="https://.../sample.mp4" />
+          </div>
+          <div id="pickedVideoNameEl" class="row-sub" style="margin-bottom:8px;color:#fda4af;"></div>
+          <button id="btnPickLocalVideo" class="btn-secondary" type="button">Choose Video From Device</button>
+          <button id="btnPickVidAudio" class="btn-secondary" type="button">Choose Song / Audio File (MP3)</button>
+          <button id="btnPublishVideo" class="btn-primary" type="button">Publish Video (+20 Trial XP)</button>
+          <div id="vidErrMsg" class="err-text"></div>
+        `
+      );
+
+      setTimeout(() => {
+        const urlInput = document.getElementById("vidUrlInput");
+        const songSelect = document.getElementById("vidSongSelect");
+        const nameEl = document.getElementById("pickedVideoNameEl");
+        const pickBtn = document.getElementById("btnPickLocalVideo");
+        const pickAudioBtn = document.getElementById("btnPickVidAudio");
+        const pubBtn = document.getElementById("btnPublishVideo");
+        const errEl = document.getElementById("vidErrMsg");
+
+        pickBtn.addEventListener("click", () => {
+          const inp = document.createElement("input");
+          inp.type = "file";
+          inp.accept = "video/*";
+          inp.onchange = (ev) => {
+            const f = ev.target.files?.[0];
+            if (!f) return;
+            const localUrl = URL.createObjectURL(f);
+            pickedVideoUrl = localUrl;
+            pickedFileName = f.name;
+            if (urlInput) urlInput.value = localUrl;
+            if (nameEl) nameEl.textContent = `Selected video: ${f.name}`;
+          };
+          inp.click();
+        });
+
+        pickAudioBtn.addEventListener("click", () => {
+          const audInp = document.createElement("input");
+          audInp.type = "file";
+          audInp.accept = "audio/*";
+          audInp.onchange = (ev) => {
+            const af = ev.target.files?.[0];
+            if (!af) return;
+            pickedSongLabel = af.name.replace(/\.[^/.]+$/, "");
+            if (nameEl) {
+              nameEl.textContent = `${pickedFileName ? "Video: " + pickedFileName + " • " : ""}Song: ${pickedSongLabel}`;
+            }
+          };
+          audInp.click();
+        });
+
+        pubBtn.addEventListener("click", async () => {
+          const title = (document.getElementById("vidTitleInput")?.value || "").trim();
+          const category = document.getElementById("vidCategorySelect")?.value || "fashion";
+          const rawUrl = (document.getElementById("vidUrlInput")?.value || "").trim() || pickedVideoUrl;
+          const chosenSong = songSelect?.value || pickedSongLabel;
+          if (!title) {
+            errEl.textContent = "Please enter a caption.";
+            return;
+          }
+          if (!rawUrl) {
+            errEl.textContent = "Choose a video file or enter a direct video URL.";
+            return;
+          }
+
+          const isBlobUrl = rawUrl.startsWith("blob:");
+          const docId = "vid_" + Date.now();
+          if (isBlobUrl) {
+            localVideoSessionMap[docId] = rawUrl;
+          }
+
+          const newItem = {
+            id: docId,
+            title,
+            soundName: chosenSong,
+            category,
+            creatorName: me.name,
+            creatorPhone: me.phone,
+            creatorVNum: formatVirtualNumber(me.virtualNumber),
+            videoUrl: isBlobUrl ? FALLBACK_VIDEO_URLS[0] : rawUrl,
+            localPreviewUrl: isBlobUrl ? rawUrl : "",
+            fileLabel: pickedFileName || "",
+            likes: 1,
+            commentsCount: 0,
+            bookmarksCount: 0,
+            sharesCount: 0,
+            giftsXp: 0,
+            createdAtMs: Date.now()
+          };
+
+          try {
+            await addDoc(collection(db, "videos"), {
+              title: newItem.title,
+              soundName: newItem.soundName,
+              category: newItem.category,
+              creatorName: newItem.creatorName,
+              creatorPhone: newItem.creatorPhone,
+              creatorVNum: newItem.creatorVNum,
+              videoUrl: newItem.videoUrl,
+              likes: newItem.likes,
+              commentsCount: 0,
+              bookmarksCount: 0,
+              sharesCount: 0,
+              giftsXp: 0,
+              createdAtMs: newItem.createdAtMs
+            });
+            await awardXpAndGift(me.phone, category, 20, 0);
+          } catch (e) {
+            videosList = [newItem, ...videosList];
+            await awardXpAndGift(me.phone, category, 20, 0);
+          }
+
+          videoSubTab = "foryou";
+          activeVideoIndex = 0;
+          infoModal.style.display = "none";
+          setTab("video");
+        });
+      }, 30);
+    }
+
+    async function handleToggleVideoLike(vidId) {
+      if (!me) return;
+      const target = videosList.find((v) => v.id === vidId);
+      if (!target) return;
+
+      const alreadyLiked = likedVideoIds.has(vidId);
+      if (alreadyLiked) {
+        likedVideoIds.delete(vidId);
+        target.likes = Math.max(0, Number(target.likes || 0) - 1);
+      } else {
+        likedVideoIds.add(vidId);
+        target.likes = Number(target.likes || 0) + 1;
+        await awardXpAndGift(target.creatorPhone, target.category || "fashion", 6, 0);
+      }
+
+      localStorage.setItem(`letschat_liked_vids_${me.phone}`, JSON.stringify([...likedVideoIds]));
+      renderActiveTab();
+    }
+
+    function openVideoCommentsModal(vid) {
+      const list = videoCommentsMap[vid.id] || [];
+      showInfo(
+        `Comments (${list.length + Number(vid.commentsCount || 0)})`,
+        `
+          <div id="vidCommentsList" style="max-height:190px;overflow-y:auto;margin-bottom:10px;display:flex;flex-direction:column;gap:8px;">
+            ${
+              list.length
+                ? list
+                    .map(
+                      (c) => `
+                  <div style="background:var(--bg-surface-2);padding:8px 10px;border-radius:10px;">
+                    <div style="font-size:12px;font-weight:600;color:#fff;">${esc(c.author)} <span class="vnum-badge tabular">${esc(c.vNum)}</span></div>
+                    <div style="font-size:13px;color:var(--text-secondary);margin-top:2px;">${esc(c.text)}</div>
+                  </div>
+                `
+                    )
+                    .join("")
+                : `<div class="row-sub">No comments yet. Start the conversation.</div>`
+            }
+          </div>
+          <div class="field">
+            <input id="newVidCommentInput" type="text" placeholder="Write a comment..." />
+          </div>
+          <button id="btnPostVidComment" class="btn-primary" type="button">Post Comment</button>
+        `
+      );
+
+      setTimeout(() => {
+        document.getElementById("btnPostVidComment")?.addEventListener("click", () => {
+          const inp = document.getElementById("newVidCommentInput");
+          const txt = (inp?.value || "").trim();
+          if (!txt) return;
+          if (!videoCommentsMap[vid.id]) videoCommentsMap[vid.id] = [];
+          videoCommentsMap[vid.id].push({
+            author: me.name,
+            vNum: formatVirtualNumber(me.virtualNumber),
+            text: txt
+          });
+          vid.commentsCount = Number(vid.commentsCount || 0) + 1;
+          infoModal.style.display = "none";
+          renderActiveTab();
+        });
+      }, 30);
+    }
+
+    function handleToggleBookmark(vid) {
+      if (savedVideoIds.has(vid.id)) {
+        savedVideoIds.delete(vid.id);
+        vid.bookmarksCount = Math.max(0, Number(vid.bookmarksCount || 0) - 1);
+      } else {
+        savedVideoIds.add(vid.id);
+        vid.bookmarksCount = Number(vid.bookmarksCount || 0) + 1;
+      }
+      localStorage.setItem(`letschat_saved_vids_${me.phone}`, JSON.stringify([...savedVideoIds]));
+      renderActiveTab();
+    }
+
+    function handleShareVideo(vid) {
+      vid.sharesCount = Number(vid.sharesCount || 0) + 1;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(`${vid.title} - Let's Chat`).catch(() => {});
+      }
+      showInfo("Shared", `<b style="color:#fff;">${esc(vid.title)}</b> link copied and share count updated.`);
+      renderActiveTab();
+    }
+
+    function openGiftModalForVideo(vid) {
+      showInfo(
+        `Send Premium Gift • ${esc(vid.creatorName)}`,
+        `
+          <p style="margin-bottom:10px;">Premium gifts reward both sender & creator and trigger live gift animations.</p>
+          <div class="gift-grid">
+            ${GIFT_TIERS.map(
+              (g) => `
+              <button class="gift-choice-btn" type="button" data-gift-id="${esc(g.id)}">
+                <span class="gift-badge-tag">${esc(g.tag)}</span>
+                <div style="font-size:13.5px;font-weight:700;">${esc(g.glyph)} ${esc(g.label)}</div>
+                <div style="font-size:11px;color:#d1d5db;margin-top:2px;">Recognition: ${esc(g.badge)}</div>
+                <div class="tabular" style="font-size:11px;color:#fb7185;margin-top:3px;font-weight:600;">+${g.xp} XP</div>
+              </button>
+            `
+            ).join("")}
+          </div>
+        `
+      );
+
+      setTimeout(() => {
+        document.querySelectorAll("[data-gift-id]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const giftObj = GIFT_TIERS.find((x) => x.id === btn.dataset.giftId) || GIFT_TIERS[0];
+            vid.giftsXp = Number(vid.giftsXp || 0) + giftObj.xp;
+            await awardXpAndGift(me.phone, vid.category || "fashion", giftObj.xp, giftObj.xp);
+
+            let alertEntry = {
+              id: "local_" + Date.now(),
+              giftLabel: giftObj.label,
+              glyph: giftObj.glyph,
+              badgeTitle: giftObj.badge,
+              xpValue: giftObj.xp,
+              senderName: me.name,
+              senderVNum: formatVirtualNumber(me.virtualNumber),
+              recipientName: vid.creatorName || "Creator",
+              recipientVNum: vid.creatorVNum || "0001"
+            };
+
+            if (vid.creatorPhone && vid.creatorPhone !== me.phone) {
+              await awardXpAndGift(vid.creatorPhone, vid.category || "fashion", giftObj.xp, giftObj.xp);
+              const recorded = await recordGiftRecognition(vid.creatorPhone, giftObj, me, {
+                recipientName: vid.creatorName,
+                recipientVNum: vid.creatorVNum || "0001"
+              });
+              if (recorded) alertEntry = recorded;
+            }
+
+            infoModal.style.display = "none";
+            playGiftCelebrationAnimation(alertEntry, true);
+            renderActiveTab();
+          });
+        });
+      }, 30);
+    }
+
+    function openLiveRankingModal() {
+      const allUsers = Object.values(usersLiveMap);
+      const ranked = (allUsers.length ? allUsers : [me])
+        .filter(Boolean)
+        .map((u) => {
+          const stats = computeUserGiftAndXp(u);
+          return { user: u, stats };
+        })
+        .sort((a, b) => b.stats.totalXp - a.stats.totalXp || b.stats.giftXp - a.stats.giftXp);
+
+      const rowsHtml = ranked
+        .slice(0, 15)
+        .map((item, idx) => {
+          const u = item.user;
+          const st = item.stats;
+          return `
+            <div class="rank-row">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <div class="rank-pos tabular">#${idx + 1}</div>
+                <div style="min-width:0;">
+                  <div style="font-size:13.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    ${esc(u.name)} <span class="vnum-badge tabular">${esc(formatVirtualNumber(u.virtualNumber))}</span>
+                  </div>
+                  <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">
+                    ${esc(st.rankLabel)} • ${esc(st.topBadgeTitle)}
+                  </div>
+                </div>
+              </div>
+              <div class="xp-pill tabular">${st.totalXp} XP</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      showInfo(
+        "Live Ranking List",
+        `
+          <p style="margin-bottom:10px;">Live standings based on hard trial XP & premium gifts.</p>
+          <div>${rowsHtml}</div>
+        `
+      );
+    }
+
+    async function handleQuickFollowCreator(vid) {
+      if (!me || !vid.creatorPhone || vid.creatorPhone === me.phone) {
+        openQrModalForUser(me);
+        return;
+      }
+      try {
+        const tSnap = await getDoc(doc(db, "users", vid.creatorPhone));
+        if (tSnap.exists()) {
+          await grantFriendXpIfEligible(vid.creatorPhone);
+          await updateDoc(doc(db, "users", me.phone), { friends: arrayUnion(vid.creatorPhone) });
+          await updateDoc(doc(db, "users", vid.creatorPhone), { friends: arrayUnion(me.phone) });
+          showInfo("Connected", `<b style="color:#fff;">${esc(vid.creatorName)}</b> is now in your Friends list.`);
+        } else {
+          showInfo("Creator Details", `Name: <b style="color:#fff;">${esc(vid.creatorName)}</b><br>Virtual ID: <b class="tabular" style="color:#fb7185;">${esc(vid.creatorVNum)}</b>`);
+        }
+      } catch (e) {
+        showInfo("Creator Details", `Name: <b style="color:#fff;">${esc(vid.creatorName)}</b><br>Virtual ID: <b class="tabular" style="color:#fb7185;">${esc(vid.creatorVNum)}</b>`);
+      }
+    }
+
+    avatarFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !me) return;
+      try {
+        const dataUrl = await compressImageToDataUrl(file, 320, 0.78);
+        await updateDoc(doc(db, "users", me.phone), { avatarUrl: dataUrl });
+      } catch (err) {
+        console.error(err);
+        showInfo("Error", "Could not update profile photo. Please try another image.");
+      } finally {
+        avatarFileInput.value = "";
+      }
+    });
+
+    function openCreateStoryModal() {
+      const existing = storiesMap[me.phone];
+      window.__activeStoryDraft = {
+        mode: existing?.storyMode || "text",
+        imageData: existing?.imageData || "",
+        videoUrl: existing?.videoUrl || "",
+        songTitle: existing?.songTitle || BUILTIN_SONGS[0].title,
+        songAudioUrl: existing?.songAudioUrl || ""
+      };
+
+      showInfo(
+        "Create Story",
+        `
+          <div class="story-mode-grid">
+            <button class="story-mode-card m-text" type="button" data-story-mode="text">
+              <span class="story-mode-circle">Aa</span>
+              <span>Text</span>
+            </button>
+            <button class="story-mode-card m-music" type="button" data-story-mode="music">
+              <span class="story-mode-circle">♪</span>
+              <span>Music</span>
+            </button>
+            <button class="story-mode-card m-collage" type="button" data-story-mode="collage">
+              <span class="story-mode-circle">◫</span>
+              <span>Collage</span>
+            </button>
+            <button class="story-mode-card m-templates" type="button" data-story-mode="templates">
+              <span class="story-mode-circle">❐</span>
+              <span>Templates</span>
+            </button>
+            <button class="story-mode-card m-boomerang" type="button" data-story-mode="boomerang">
+              <span class="story-mode-circle">∞</span>
+              <span>Boomerang</span>
+            </button>
+          </div>
+
+          <div class="field">
+            <label>Story Caption</label>
+            <textarea id="storyTextInput" rows="2" placeholder="Share a quick update...">${esc(existing?.text || "")}</textarea>
+          </div>
+
+          <div class="field">
+            <label>Choose Song / Track</label>
+            <div class="song-track-list" id="storySongTrackList">
+              ${BUILTIN_SONGS.map((s, idx) => {
+                const isSel = (window.__activeStoryDraft.songTitle === s.title) || (!existing?.songTitle && idx === 0);
+                return `
+                  <div class="song-track-item ${isSel ? "selected" : ""}" data-song-title="${esc(s.title)}">
+                    <div>
+                      <div style="font-size:12.5px;font-weight:700;color:#fff;">♪ ${esc(s.title)}</div>
+                      <div style="font-size:11px;color:var(--text-secondary);">${esc(s.artist)}</div>
+                    </div>
+                    <span class="vnum-badge">${isSel ? "Selected" : "Tap"}</span>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <div id="storyImgPreviewWrap" style="${window.__activeStoryDraft.imageData ? "" : "display:none;"}">
+            <img id="storyImgPreviewEl" class="story-preview-img" src="${window.__activeStoryDraft.imageData}" alt="Story preview" />
+          </div>
+          <div id="storyVidPreviewLabel" class="row-sub" style="margin-bottom:8px;color:#fda4af;">
+            ${window.__activeStoryDraft.videoUrl ? "Video story selected" : ""}
+            ${window.__activeStoryDraft.songTitle ? ` • Song: ${esc(window.__activeStoryDraft.songTitle)}` : ""}
+          </div>
+
+          <button id="pickStoryMediaBtn" class="btn-secondary" type="button">Choose Photo or Video</button>
+          <button id="pickStoryAudioBtn" class="btn-secondary" type="button">Choose Audio / Song File From Device</button>
+          <button id="publishStoryBtn" class="btn-primary" type="button">Publish Story</button>
+          <div id="storyErrMsg" class="err-text"></div>
+        `
+      );
+    }
+
+    function openStoryViewer(targetUser, storyObj) {
+      stopStoryAudioPreview();
+      const isMine = targetUser.phone === me.phone;
+      const vNum = formatVirtualNumber(targetUser.virtualNumber);
+      const songUrl = storyObj.songAudioUrl || localAudioSessionMap[targetUser.phone] || "";
+
+      if (songUrl) {
+        try {
+          activeStoryAudioPlayer = new Audio(songUrl);
+          activeStoryAudioPlayer.loop = true;
+          activeStoryAudioPlayer.play().catch(() => {});
+        } catch (e) {}
+      }
+
+      showInfo(
+        `${targetUser.name} (${vNum})`,
+        `
+          <div class="story-viewer-box">
+            ${storyObj.storyMode ? `<div style="margin-bottom:8px;"><span class="gift-badge-tag">${esc(String(storyObj.storyMode).toUpperCase())}</span></div>` : ""}
+            ${storyObj.videoUrl ? `<video src="${esc(storyObj.videoUrl)}" controls autoplay playsinline style="width:100%;max-height:240px;border-radius:12px;margin-bottom:10px;"></video>` : ""}
+            ${storyObj.imageData ? `<img class="story-preview-img" src="${esc(storyObj.imageData)}" alt="Story" />` : ""}
+            ${storyObj.text ? `<div style="font-size:14.5px;font-weight:600;color:#ffffff;">${esc(storyObj.text)}</div>` : ""}
+            ${storyObj.songTitle ? `<div style="font-size:12px;color:#fda4af;margin-top:8px;">♪ ${esc(storyObj.songTitle)}</div>` : ""}
+          </div>
+          ${
+            isMine
+              ? `<button id="editMyStoryBtn" class="btn-secondary" type="button">Update Story</button>`
+              : `<button id="replyStoryChatBtn" class="btn-secondary" type="button">Reply in Chat</button>`
+          }
+        `
+      );
+
+      setTimeout(() => {
+        const editBtn = document.getElementById("editMyStoryBtn");
+        if (editBtn) {
+          editBtn.addEventListener("click", () => {
+            stopStoryAudioPreview();
+            infoModal.style.display = "none";
+            openCreateStoryModal();
+          });
+        }
+        const replyBtn = document.getElementById("replyStoryChatBtn");
+        if (replyBtn) {
+          replyBtn.addEventListener("click", () => {
+            stopStoryAudioPreview();
+            infoModal.style.display = "none";
+            openChatWith(targetUser);
+          });
+        }
+      }, 30);
+    }
+
+    document.addEventListener("click", async (e) => {
+      const modeCard = e.target.closest("[data-story-mode]");
+      if (modeCard) {
+        e.preventDefault();
+        const modeVal = modeCard.dataset.storyMode || "text";
+        window.__activeStoryDraft = Object.assign(window.__activeStoryDraft || {}, { mode: modeVal });
+        const txtEl = document.getElementById("storyTextInput");
+        if (txtEl && !txtEl.value.trim()) {
+          if (modeVal === "boomerang") txtEl.value = "Boomerang loop!";
+          else if (modeVal === "collage") txtEl.value = "Collage moment";
+          else if (modeVal === "templates") txtEl.value = "Story template";
+          else if (modeVal === "music") txtEl.value = window.__activeStoryDraft.songTitle || "Now Playing";
+        }
+        const vidLabel = document.getElementById("storyVidPreviewLabel");
+        if (vidLabel) {
+          vidLabel.textContent = `Mode: ${modeVal.toUpperCase()} • Song: ${window.__activeStoryDraft.songTitle || BUILTIN_SONGS[0].title}`;
+        }
+        return;
+      }
+
+      const songItem = e.target.closest("[data-song-title]");
+      if (songItem) {
+        e.preventDefault();
+        const chosenTitle = songItem.dataset.songTitle || BUILTIN_SONGS[0].title;
+        window.__activeStoryDraft = Object.assign(window.__activeStoryDraft || {}, { songTitle: chosenTitle });
+        document.querySelectorAll("[data-song-title]").forEach((row) => {
+          const active = row.dataset.songTitle === chosenTitle;
+          row.classList.toggle("selected", active);
+          const badge = row.querySelector(".vnum-badge");
+          if (badge) badge.textContent = active ? "Selected" : "Tap";
+        });
+        const vidLabel = document.getElementById("storyVidPreviewLabel");
+        if (vidLabel) {
+          vidLabel.textContent = `Mode: ${(window.__activeStoryDraft.mode || "text").toUpperCase()} • Song: ${chosenTitle}`;
+        }
+        return;
+      }
+
+      const pickAudioBtn = e.target.closest("#pickStoryAudioBtn");
+      if (pickAudioBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const audioInput = document.createElement("input");
+        audioInput.type = "file";
+        audioInput.accept = "audio/*";
+        audioInput.onchange = (ev) => {
+          const af = ev.target.files?.[0];
+          if (!af) return;
+          const audioUrl = URL.createObjectURL(af);
+          const cleanName = af.name.replace(/\.[^/.]+$/, "");
+          window.__activeStoryDraft = Object.assign(window.__activeStoryDraft || {}, {
+            songTitle: cleanName,
+            songAudioUrl: audioUrl
+          });
+          if (me?.phone) {
+            localAudioSessionMap[me.phone] = audioUrl;
+          }
+          const vidLabel = document.getElementById("storyVidPreviewLabel");
+          if (vidLabel) {
+            vidLabel.textContent = `Song file selected: ${af.name}`;
+          }
+        };
+        audioInput.click();
+        return;
+      }
+
+      const pickBtn = e.target.closest("#pickStoryMediaBtn");
+      if (pickBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const localInput = document.createElement("input");
+        localInput.type = "file";
+        localInput.accept = "image/*,video/*";
+        localInput.onchange = async (ev) => {
+          const f = ev.target.files?.[0];
+          if (!f) return;
+          const errEl = document.getElementById("storyErrMsg");
+          const vidLabel = document.getElementById("storyVidPreviewLabel");
+          try {
+            if (f.type && f.type.startsWith("video/")) {
+              const vUrl = URL.createObjectURL(f);
+              window.__activeStoryDraft = Object.assign(window.__activeStoryDraft || {}, {
+                imageData: "",
+                videoUrl: vUrl
+              });
+              const wrap = document.getElementById("storyImgPreviewWrap");
+              if (wrap) wrap.style.display = "none";
+              if (vidLabel) vidLabel.textContent = `Video selected: ${f.name}`;
+            } else {
+              const dataUrl = await compressImageToDataUrl(f, 640, 0.75);
+              window.__activeStoryDraft = Object.assign(window.__activeStoryDraft || {}, {
+                imageData: dataUrl,
+                videoUrl: ""
+              });
+              if (vidLabel) vidLabel.textContent = "";
+              const wrap = document.getElementById("storyImgPreviewWrap");
+              const imgEl = document.getElementById("storyImgPreviewEl");
+              if (wrap && imgEl) {
+                imgEl.src = dataUrl;
+                wrap.style.display = "block";
+              }
+            }
+          } catch (err) {
+            if (errEl) errEl.textContent = "Could not load selected file.";
+          }
+        };
+        localInput.click();
+        return;
+      }
+
+      const pubBtn = e.target.closest("#publishStoryBtn");
+      if (pubBtn && me) {
+        e.preventDefault();
+        e.stopPropagation();
+        const errEl = document.getElementById("storyErrMsg");
+        const txt = (document.getElementById("storyTextInput")?.value || "").trim();
+        const draft = window.__activeStoryDraft || {
+          mode: "text",
+          imageData: "",
+          videoUrl: "",
+          songTitle: BUILTIN_SONGS[0].title,
+          songAudioUrl: ""
+        };
+
+        if (!txt && !draft.imageData && !draft.videoUrl && !draft.songTitle) {
+          if (errEl) errEl.textContent = "Add a caption, song, or choose a photo/video.";
+          return;
+        }
+
+        pubBtn.disabled = true;
+        pubBtn.textContent = "Publishing...";
+        try {
+          if (draft.songAudioUrl) {
+            localAudioSessionMap[me.phone] = draft.songAudioUrl;
+          }
+          await setDoc(doc(db, "stories", me.phone), {
+            phone: me.phone,
+            name: me.name,
+            avatarUrl: me.avatarUrl || "",
+            storyMode: draft.mode || "text",
+            text: txt || draft.songTitle || "Story update",
+            imageData: draft.imageData || "",
+            videoUrl: draft.videoUrl || "",
+            songTitle: draft.songTitle || "",
+            createdAtMs: Date.now()
+          });
+          stopStoryAudioPreview();
+          infoModal.style.display = "none";
+          setTab("chats");
+        } catch (err) {
+          if (errEl) errEl.textContent = "Failed to publish story. Try again.";
+        } finally {
+          pubBtn.disabled = false;
+          pubBtn.textContent = "Publish Story";
+        }
+      }
+    });
+
+    async function grantFriendXpIfEligible(friendPhone) {
+      if (!me || !friendPhone || friendPhone === me.phone) return 0;
+      if ((me.friends || []).includes(friendPhone)) return 0;
+
+      const currentFriendXp = Number(me.friendXpEarned || 0);
+      if (currentFriendXp >= FRIEND_XP_CAP) return 0;
+
+      const grant = Math.min(FRIEND_XP_PER_ADD, FRIEND_XP_CAP - currentFriendXp);
+      const nextFriendXp = currentFriendXp + grant;
+      const nextTotalXp = Number(me.xp || 0) + grant;
+
+      try {
+        await updateDoc(doc(db, "users", me.phone), {
+          xp: nextTotalXp,
+          friendXpEarned: nextFriendXp
+        });
+      } catch (e) {}
+
+      me = { ...me, xp: nextTotalXp, friendXpEarned: nextFriendXp };
+      return grant;
+    }
+
+    function openAddFriendDialog() {
+      const earnedCap = Number(me?.friendXpEarned || 0);
+      showInfo(
+        "Add Friend",
+        `
+          <p style="margin-bottom:8px;">Enter a friend's +880 phone number or Virtual ID:</p>
+          <div class="row-sub tabular" style="margin-bottom:10px;color:#fda4af;">
+            Friend XP Limit: ${earnedCap}/${FRIEND_XP_CAP} XP used (${FRIEND_XP_PER_ADD} XP per new friend)
+          </div>
+          <input id="modalFriendPhone" class="tabular" type="text" placeholder="017XXXXXXXX or 0002" style="margin-bottom:10px;" />
+          <button id="modalConfirmAddFriend" class="btn-primary" type="button">Add Friend</button>
+          <div id="modalFriendMsg" class="err-text"></div>
+        `
+      );
+      setTimeout(() => {
+        document.getElementById("modalConfirmAddFriend").addEventListener("click", async () => {
+          const msgEl = document.getElementById("modalFriendMsg");
+          const rawVal = (document.getElementById("modalFriendPhone").value || "").trim();
+          if (!rawVal) {
+            msgEl.textContent = "Please enter a phone number or ID.";
+            return;
+          }
+
+          let foundUser = null;
+          const normPhone = normalizeBDPhone(rawVal);
+          if (normPhone) {
+            const tSnap = await getDoc(doc(db, "users", normPhone));
+            if (tSnap.exists()) foundUser = tSnap.data();
+          }
+
+          if (!foundUser) {
+            const vNum = Number(rawVal.replace(/\D/g, ""));
+            if (Number.isFinite(vNum) && vNum > 0) {
+              const matched = friendsCache.find((u) => Number(u.virtualNumber) === vNum);
+              if (matched) foundUser = matched;
+            }
+          }
+
+          if (!foundUser) {
+            msgEl.textContent = "No account found with that number.";
+            return;
+          }
+          if (foundUser.phone === me.phone) {
+            msgEl.textContent = "You cannot add your own number.";
+            return;
+          }
+
+          await grantFriendXpIfEligible(foundUser.phone);
+          await updateDoc(doc(db, "users", me.phone), { friends: arrayUnion(foundUser.phone) });
+          await updateDoc(doc(db, "users", foundUser.phone), { friends: arrayUnion(me.phone) });
+          infoModal.style.display = "none";
+          setTab("chats");
+        });
+      }, 30);
+    }
+
+    document.getElementById("fabPlus").addEventListener("click", () => {
+      if (currentTab === "video") openAddVideoModal();
+      else openAddFriendDialog();
+    });
+    document.getElementById("btnQuickAdd").addEventListener("click", openAddFriendDialog);
+    document.getElementById("btnGridMenu").addEventListener("click", () => openQrModalForUser(me));
+    document.getElementById("navScan").addEventListener("click", () => {
+      if (typeof window.openQrScannerModal === "function") {
+        window.openQrScannerModal();
+      } else {
+        openQrModalForUser(me);
+      }
+    });
+
+    function renderActiveTab() {
+      if (!me) return;
+      const myVNum = formatVirtualNumber(me.virtualNumber);
+      const myStory = storiesMap[me.phone];
+      const xpStats = computeUserGiftAndXp(me);
+      const friendXpUsed = Number(me.friendXpEarned || 0);
+
+      if (currentTab === "chats") {
+        const activeFriends = friendsCache.filter((f) => (me.friends || []).includes(f.phone));
+
+        const storiesHtml = `
+          <div class="stories-strip">
+            <div class="story-item" id="myStoryItem">
+              <div class="story-bubble">${esc(myStory?.songTitle ? "♪ " + myStory.songTitle : myStory?.text || "New Story")}</div>
+              <div class="story-avatar-wrap ${myStory ? "has-story" : ""}">
+                <div class="story-avatar">${renderAvatarContent(me.name, me.avatarUrl)}</div>
+                <div class="story-plus">+</div>
+              </div>
+              <div class="story-name">${myStory ? "Your story" : "Add story"}</div>
+            </div>
+            ${activeFriends
+              .map((f) => {
+                const fStory = storiesMap[f.phone];
+                const bubbleTxt = fStory?.songTitle ? "♪ " + fStory.songTitle : fStory?.text || (fStory?.videoUrl ? "Video Story" : fStory?.imageData ? "Photo Story" : formatVirtualNumber(f.virtualNumber));
+                return `
+                  <div class="story-item" data-story-phone="${esc(f.phone)}">
+                    <div class="story-bubble tabular">${esc(bubbleTxt)}</div>
+                    <div class="story-avatar-wrap ${fStory ? "has-story" : ""}">
+                      <div class="story-avatar">${renderAvatarContent(f.name, f.avatarUrl)}</div>
+                    </div>
+                    <div class="story-name">${esc(f.name)}</div>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        `;
+
+        const rowsHtml = activeFriends.length
+          ? activeFriends
+              .map((f) => {
+                const sum = chatSummaryMap[f.phone];
+                const fVNum = formatVirtualNumber(f.virtualNumber);
+                const fGift = computeUserGiftAndXp(usersLiveMap[f.phone] || f);
+                const unreadCount = sum?.unreadCount || 0;
+                let previewText = "Tap to start chatting";
+                let timeLabel = "";
+
+                if (sum && sum.lastText) {
+                  if (unreadCount > 0) {
+                    previewText = unreadCount === 1 ? "1 new message" : `${unreadCount} new messages`;
+                  } else {
+                    const isMine = sum.lastSenderPhone === me.phone;
+                    previewText = isMine ? `You: ${sum.lastText}` : sum.lastText;
+                  }
+                  timeLabel = formatMsgTime(sum.lastTime);
+                }
+
+                return `
+                  <div class="msg-row" data-chat-phone="${esc(f.phone)}">
+                    <div class="msg-row-left">
+                      <div class="msg-avatar-box">
+                        <div class="msg-avatar-inner">${renderAvatarContent(f.name, f.avatarUrl)}</div>
+                        <span class="online-dot"></span>
+                      </div>
+                      <div class="msg-meta">
+                        <div class="msg-name">
+                          <span>${esc(f.name)}</span>
+                          <span class="vnum-badge tabular">${esc(fVNum)}</span>
+                          <span class="xp-pill tabular">${esc(fGift.rankLabel)}</span>
+                        </div>
+                        <div class="msg-preview ${unreadCount > 0 ? "unread" : ""}">${esc(previewText)}</div>
+                      </div>
+                    </div>
+                    <div class="msg-row-right">
+                      <span class="msg-time-col tabular">${esc(timeLabel)}</span>
+                      ${unreadCount > 0 ? `<span class="unread-badge"></span>` : ""}
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")
+          : `<div class="card"><div class="list-row"><div class="row-sub">No chats yet. Tap '+' to add a friend.</div></div></div>`;
+
+        contentArea.innerHTML = `${storiesHtml}<div class="messenger-list">${rowsHtml}</div>`;
+
+        document.getElementById("myStoryItem").addEventListener("click", () => {
+          if (myStory) openStoryViewer(me, myStory);
+          else openCreateStoryModal();
+        });
+
+        contentArea.querySelectorAll("[data-story-phone]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const p = el.dataset.storyPhone;
+            const friend = activeFriends.find((x) => x.phone === p);
+            const fStory = storiesMap[p];
+            if (friend && fStory) openStoryViewer(friend, fStory);
+            else if (friend) openChatWith(friend);
+          });
+        });
+
+        contentArea.querySelectorAll("[data-chat-phone]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const friend = activeFriends.find((x) => x.phone === el.dataset.chatPhone);
+            if (friend) openChatWith(friend);
+          });
+        });
+        return;
+      }
+
+      if (currentTab === "friends") {
+        const list = friendsCache.filter((f) => (me.friends || []).includes(f.phone));
+        contentArea.innerHTML = `
+          <div class="section-title tabular">Friends (${list.length})</div>
+          <div class="card">
+            ${
+              list.length
+                ? list
+                    .map((f) => {
+                      const fStats = computeUserGiftAndXp(usersLiveMap[f.phone] || f);
+                      return `
+                  <div class="list-row" data-phone="${esc(f.phone)}">
+                    <div class="row-left">
+                      <div class="avatar-circle" style="width:42px;height:42px;font-size:14px;">${renderAvatarContent(f.name, f.avatarUrl)}</div>
+                      <div>
+                        <div class="row-title">${esc(f.name)} <span class="vnum-badge tabular">${esc(formatVirtualNumber(f.virtualNumber))}</span> <span class="xp-pill tabular">${esc(fStats.rankLabel)}</span></div>
+                        <div class="row-sub tabular">${esc(f.phone)}</div>
+                      </div>
+                    </div>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </div>
+                `;
+                    })
+                    .join("")
+                : `<div class="list-row"><div class="row-sub">No friends added yet.</div></div>`
+            }
+          </div>
+        `;
+        contentArea.querySelectorAll(".list-row[data-phone]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const friend = list.find((x) => x.phone === el.dataset.phone);
+            if (friend) openChatWith(friend);
+          });
+        });
+        return;
+      }
+
+      if (currentTab === "video") {
+        let filteredVideos = videosList.length ? [...videosList] : [...DEFAULT_VIDEOS];
+
+        if (videoSubTab === "following") {
+          const fSet = new Set(me.friends || []);
+          const fVids = filteredVideos.filter((v) => fSet.has(v.creatorPhone) || v.creatorPhone === me.phone);
+          if (fVids.length) filteredVideos = fVids;
+        } else if (videoSubTab === "gifts") {
+          filteredVideos = [...filteredVideos].sort((a, b) => Number(b.giftsXp || 0) - Number(a.giftsXp || 0));
+        }
+
+        if (activeVideoIndex >= filteredVideos.length) activeVideoIndex = 0;
+        const v = filteredVideos[activeVideoIndex] || filteredVideos[0];
+        const isLiked = likedVideoIds.has(v.id);
+        const isSaved = savedVideoIds.has(v.id);
+        const creatorLive = usersLiveMap[v.creatorPhone];
+        const creatorStats = computeUserGiftAndXp(creatorLive || { giftXp: Number(v.giftsXp || 25), xp: Number(v.giftsXp || 25) });
+        const commentsCount = (videoCommentsMap[v.id]?.length || 0) + Number(v.commentsCount || 0);
+        const primaryUrl = v.localPreviewUrl || localVideoSessionMap[v.id] || v.videoUrl || FALLBACK_VIDEO_URLS[activeVideoIndex % FALLBACK_VIDEO_URLS.length];
+
+        contentArea.innerHTML = `
+          <div class="tt-immersive-stage" id="ttImmersiveStage">
+            <video
+              id="ttActiveVideoEl"
+              class="tt-stage-video"
+              src="${esc(primaryUrl)}"
+              autoplay
+              playsinline
+              loop
+            ></video>
+            <div id="ttFallbackBanner" class="tt-fallback-banner">
+              <div style="font-size:15px;font-weight:700;color:#fff;">${esc(v.title)}</div>
+              <div class="row-sub">Switch stream or post a direct MP4 link to play.</div>
+              <button id="ttRetryFallbackBtn" class="tt-step-btn" type="button">Play Sample Stream</button>
+            </div>
+            <div class="tt-stage-gradient"></div>
+
+            <div class="tt-overlay-top">
+              <button class="tt-top-tab ${videoSubTab === "following" ? "active" : ""}" type="button" data-tt-sub="following">Following</button>
+              <button class="tt-top-tab ${videoSubTab === "foryou" ? "active" : ""}" type="button" data-tt-sub="foryou">For You</button>
+              <button class="tt-top-tab ${videoSubTab === "gifts" ? "active" : ""}" type="button" data-tt-sub="gifts">Live Gifts</button>
+            </div>
+
+            <button id="ttSoundToggleBtn" class="tt-sound-pill" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+              <span>Sound On</span>
+            </button>
+
+            <div class="tt-overlay-bottom-wrap">
+              <div class="tt-left-meta">
+                <div class="tt-creator-row">
+                  <span style="font-size:14.5px;font-weight:700;color:#fff;">@${esc(v.creatorName || "Creator")}</span>
+                  <span class="vnum-badge tabular">${esc(v.creatorVNum || "0001")}</span>
+                  <span class="xp-pill tabular">${esc(creatorStats.rankLabel)}</span>
+                </div>
+                <div class="tt-caption-text">${esc(v.title)}</div>
+                <div class="tt-music-text">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                  <span>♪ ${esc(v.soundName || "Original Sound • Let's Chat")}</span>
+                </div>
+                <div class="tt-nav-strip tabular">
+                  <button id="ttPrevVideoBtn" class="tt-step-btn" type="button">Prev</button>
+                  <button id="ttNextVideoBtn" class="tt-step-btn" type="button">Next (${activeVideoIndex + 1}/${filteredVideos.length})</button>
+                  <button id="ttOpenRankingBtn" class="tt-step-btn" type="button">Live Ranking</button>
+                  <button id="ttPostVideoBtn" class="tt-step-btn" type="button">+ Post</button>
+                </div>
+              </div>
+
+              <div class="tt-right-stack tabular">
+                <div class="tt-avatar-ring" id="ttFollowCreatorBtn" title="Follow">
+                  <span>${initials(v.creatorName || "LC")}</span>
+                  <span class="tt-avatar-plus">+</span>
+                </div>
+                <button class="tt-side-btn ${isLiked ? "active" : ""}" type="button" id="ttLikeVideoBtn" title="Like">
+                  <span class="tt-side-badge">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="${isLiked ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                  </span>
+                  <span class="tt-side-label">${Number(v.likes || 0)}</span>
+                </button>
+                <button class="tt-side-btn" type="button" id="ttCommentVideoBtn" title="Comment">
+                  <span class="tt-side-badge">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                  </span>
+                  <span class="tt-side-label">${commentsCount}</span>
+                </button>
+                <button class="tt-side-btn ${isSaved ? "active" : ""}" type="button" id="ttSaveVideoBtn" title="Bookmark">
+                  <span class="tt-side-badge">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="${isSaved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+                  </span>
+                  <span class="tt-side-label">${Number(v.bookmarksCount || 0)}</span>
+                </button>
+                <button class="tt-side-btn" type="button" id="ttShareVideoBtn" title="Share">
+                  <span class="tt-side-badge">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                  </span>
+                  <span class="tt-side-label">${Number(v.sharesCount || 0)}</span>
+                </button>
+                <button class="tt-side-btn" type="button" id="ttGiftVideoBtn" title="Send Gift">
+                  <span class="tt-side-badge">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>
+                  </span>
+                  <span class="tt-side-label">${esc(creatorStats.giftRankLabel)}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const vidEl = document.getElementById("ttActiveVideoEl");
+        const fallbackEl = document.getElementById("ttFallbackBanner");
+        const retryBtn = document.getElementById("ttRetryFallbackBtn");
+        const soundBtn = document.getElementById("ttSoundToggleBtn");
+
+        const loadFallbackStream = () => {
+          const fbUrl = FALLBACK_VIDEO_URLS[(activeVideoIndex + 1) % FALLBACK_VIDEO_URLS.length];
+          v.videoUrl = fbUrl;
+          if (fallbackEl) fallbackEl.style.display = "none";
+          if (vidEl) {
+            vidEl.src = fbUrl;
+            vidEl.play().catch(() => {});
+          }
+        };
+
+        if (retryBtn) {
+          retryBtn.addEventListener("click", loadFallbackStream);
+        }
+
+        if (vidEl) {
+          vidEl.muted = false;
+          vidEl.addEventListener("loadeddata", () => {
+            if (fallbackEl) fallbackEl.style.display = "none";
+          });
+          vidEl.addEventListener("error", () => {
+            if (!v.localPreviewUrl && vidEl.src !== FALLBACK_VIDEO_URLS[0]) {
+              loadFallbackStream();
+            } else if (fallbackEl) {
+              fallbackEl.style.display = "flex";
+            }
+          });
+          vidEl.play().catch(() => {
+            vidEl.muted = true;
+            vidEl.play().catch(() => {});
+            if (soundBtn) soundBtn.querySelector("span").textContent = "Muted (Tap)";
+          });
+        }
+        if (soundBtn && vidEl) {
+          soundBtn.addEventListener("click", () => {
+            vidEl.muted = !vidEl.muted;
+            vidEl.play().catch(() => {});
+            soundBtn.querySelector("span").textContent = vidEl.muted ? "Muted (Tap)" : "Sound On";
+          });
+        }
+
+        contentArea.querySelectorAll("[data-tt-sub]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            videoSubTab = btn.dataset.ttSub;
+            activeVideoIndex = 0;
+            renderActiveTab();
+            if (videoSubTab === "gifts") {
+              openLiveRankingModal();
+            }
+          });
+        });
+
+        document.getElementById("ttOpenRankingBtn")?.addEventListener("click", openLiveRankingModal);
+
+        document.getElementById("ttPrevVideoBtn")?.addEventListener("click", () => {
+          activeVideoIndex = (activeVideoIndex - 1 + filteredVideos.length) % filteredVideos.length;
+          renderActiveTab();
+        });
+
+        document.getElementById("ttNextVideoBtn")?.addEventListener("click", () => {
+          activeVideoIndex = (activeVideoIndex + 1) % filteredVideos.length;
+          renderActiveTab();
+        });
+
+        document.getElementById("ttPostVideoBtn")?.addEventListener("click", openAddVideoModal);
+        document.getElementById("ttLikeVideoBtn")?.addEventListener("click", () => handleToggleVideoLike(v.id));
+        document.getElementById("ttCommentVideoBtn")?.addEventListener("click", () => openVideoCommentsModal(v));
+        document.getElementById("ttSaveVideoBtn")?.addEventListener("click", () => handleToggleBookmark(v));
+        document.getElementById("ttShareVideoBtn")?.addEventListener("click", () => handleShareVideo(v));
+        document.getElementById("ttGiftVideoBtn")?.addEventListener("click", () => openGiftModalForVideo(v));
+        document.getElementById("ttFollowCreatorBtn")?.addEventListener("click", () => handleQuickFollowCreator(v));
+
+        const stageEl = document.getElementById("ttImmersiveStage");
+        let touchStartY = 0;
+        if (stageEl) {
+          stageEl.addEventListener(
+            "touchstart",
+            (e) => {
+              touchStartY = e.touches?.[0]?.clientY || 0;
+            },
+            { passive: true }
+          );
+          stageEl.addEventListener(
+            "touchend",
+            (e) => {
+              const endY = e.changedTouches?.[0]?.clientY || 0;
+              const delta = touchStartY - endY;
+              if (Math.abs(delta) > 55) {
+                if (delta > 0) {
+                  activeVideoIndex = (activeVideoIndex + 1) % filteredVideos.length;
+                } else {
+                  activeVideoIndex = (activeVideoIndex - 1 + filteredVideos.length) % filteredVideos.length;
+                }
+                renderActiveTab();
+              }
+            },
+            { passive: true }
+          );
+        }
+        return;
+      }
+
+      const latestGiftRec = Array.isArray(me.receivedGifts) && me.receivedGifts.length
+        ? me.receivedGifts[me.receivedGifts.length - 1]
+        : null;
+
+      contentArea.innerHTML = `
+        <div class="card profile-card">
+          <div class="profile-meta">
+            <div id="btnPickAvatar" class="avatar-wrap-editable" title="Change Profile Photo">
+              <div class="avatar-circle">${renderAvatarContent(me.name, me.avatarUrl)}</div>
+              <div class="avatar-cam-badge">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+              </div>
+            </div>
+            <div>
+              <div style="font-weight:700;font-size:15.5px;">${esc(me.name)}</div>
+              <div class="tabular" style="font-size:12px;color:var(--text-secondary);margin-top:1px;">${esc(me.phone)}</div>
+              <div class="tabular" style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+                <span class="xp-pill">${esc(xpStats.rankLabel)} • ${esc(xpStats.giftRankLabel)}</span>
+                <span class="vnum-badge">${xpStats.totalXp}/${xpStats.nextLevelXp} XP</span>
+              </div>
+            </div>
+          </div>
+          <button id="btnEditName" class="icon-btn" type="button" title="Edit Name">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+          </button>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div class="metric-label">Hard Trial Progress • Friend XP Cap: ${friendXpUsed}/${FRIEND_XP_CAP}</div>
+            <div class="metric-value tabular">${esc(xpStats.rankLabel)} • ${esc(xpStats.topBadgeTitle)}</div>
+            ${
+              latestGiftRec
+                ? `<div class="row-sub" style="color:#fda4af;">Recognized: ${esc(latestGiftRec.badgeTitle)} from ${esc(latestGiftRec.senderName)}</div>`
+                : ""
+            }
+            <div class="xp-bar-track">
+              <div class="xp-bar-fill" style="width:${xpStats.pct}%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+          </div>
+          <div>
+            <div class="metric-label">Virtual Account Number</div>
+            <div class="metric-value code-num tabular">${esc(myVNum)}</div>
+          </div>
+        </div>
+
+        <div class="section-title">General</div>
+        <div class="card">
+          <div class="list-row" id="rowChangeAvatar">
+            <div class="row-left">
+              <div class="row-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+              </div>
+              <div>
+                <div class="row-title">Profile Picture</div>
+                <div class="row-sub">Choose a photo from your device</div>
+              </div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+
+          <div class="list-row" id="rowPostStory">
+            <div class="row-left">
+              <div class="row-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              </div>
+              <div>
+                <div class="row-title">Stories</div>
+                <div class="row-sub">${myStory ? "Your story is live" : "Text, Music, Collage, Templates & Boomerang"}</div>
+              </div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+
+          <div class="list-row" id="rowForgotPassMe" data-forgot-password>
+            <div class="row-left">
+              <div class="row-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+              </div>
+              <div>
+                <div class="row-title">Reset Password</div>
+                <div class="row-sub">Phone number verification required</div>
+              </div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+
+          <div class="list-row" id="rowLock">
+            <div class="row-left">
+              <div class="row-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              </div>
+              <div>
+                <div class="row-title">App Security</div>
+                <div class="row-sub">${appLockEnabled ? "PIN lock active • Tap to lock now" : "PIN lock off • Tap to enable"}</div>
+              </div>
+            </div>
+            <div class="toggle-pill">
+              <span class="${!appLockEnabled ? "on" : ""}">OFF</span>
+              <span class="${appLockEnabled ? "on" : ""}">ON</span>
+            </div>
+          </div>
+
+          <div class="list-row" id="rowQr">
+            <div class="row-left">
+              <div class="row-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              </div>
+              <div>
+                <div class="row-title">My QR Code</div>
+                <div class="row-sub">Share with friends to connect</div>
+              </div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </div>
+
+        <div class="section-title">More</div>
+        <div class="card">
+          <div class="list-row" data-info="privacy">
+            <div class="row-left">
+              <div class="row-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              </div>
+              <div class="row-title">Privacy Policy</div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+          <div class="list-row" data-info="faq">
+            <div class="row-left">
+              <div class="row-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+              </div>
+              <div class="row-title">FAQ</div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+          <div class="list-row" data-info="about">
+            <div class="row-left">
+              <div class="row-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+              </div>
+              <div class="row-title">About</div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+          <div class="list-row" data-info="website">
+            <div class="row-left">
+              <div class="row-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+              </div>
+              <div class="row-title">Website</div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+          <div class="list-row" id="rowLogout">
+            <div class="row-left">
+              <div class="row-badge" style="color:var(--danger);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+              </div>
+              <div class="row-title logout-row">Log Out</div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btnPickAvatar").addEventListener("click", () => avatarFileInput.click());
+      document.getElementById("rowChangeAvatar").addEventListener("click", () => avatarFileInput.click());
+      document.getElementById("rowPostStory").addEventListener("click", openCreateStoryModal);
+      document.getElementById("rowForgotPassMe").addEventListener("click", () => window.openPhoneVerifiedResetModal(me.phone));
+
+      document.getElementById("btnEditName").addEventListener("click", () => {
+        showInfo(
+          "Edit Name",
+          `
+            <input id="editNameInput" type="text" value="${esc(me.name)}" style="margin-bottom:10px;" />
+            <button id="saveNameBtn" class="btn-primary" type="button">Save Changes</button>
+          `
+        );
+        setTimeout(() => {
+          document.getElementById("saveNameBtn").addEventListener("click", async () => {
+            const newName = document.getElementById("editNameInput").value.trim();
+            if (!newName) return;
+            await updateDoc(doc(db, "users", me.phone), { name: newName });
+            infoModal.style.display = "none";
+          });
+        }, 30);
+      });
+
+      document.getElementById("rowLock").addEventListener("click", () => {
+        if (!appLockEnabled) {
+          appLockEnabled = true;
+          renderActiveTab();
+        } else {
+          unlockErrText.textContent = "";
+          appLockOverlay.style.display = "flex";
+        }
+      });
+
+      document.getElementById("rowQr").addEventListener("click", () => openQrModalForUser(me));
+
+      contentArea.querySelectorAll(".list-row[data-info]").forEach((row) => {
+        row.addEventListener("click", () => {
+          const k = row.dataset.info;
+          if (k === "privacy") showInfo("Privacy Policy", "Your account, messages, PIN lock, and live gift levels sync securely in real time.");
+          if (k === "faq") showInfo("FAQ", `Sign up with +880 for a sequential ID. Friend XP is capped at ${FRIEND_XP_CAP} XP; higher trials require hard challenges.`);
+          if (k === "about") showInfo("About Let's Chat", "Let's Chat — Real-time messaging, stories, short video feed, and live gift rankings.");
+          if (k === "website") showInfo("Website", '<a href="https://mdsohanmia3373-del.github.io/Let-s-Chat-/" target="_blank" rel="noopener noreferrer" style="color:#fb7185;">https://mdsohanmia3373-del.github.io/Let-s-Chat-/</a>');
+        });
+      });
+
+      document.getElementById("rowLogout").addEventListener("click", () => {
+        if (unsubUser) unsubUser();
+        if (unsubMsgs) unsubMsgs();
+        clearFriendListeners();
+        localStorage.removeItem("lets_chat_phone");
+        me = null;
+        window.me = null;
+        friendsCache = [];
+        chatSummaryMap = {};
+        storiesMap = {};
+        mainApp.style.display = "none";
+        authScreen.style.display = "flex";
+      });
+    }
+
+    function syncSendButtonState() {
+      const hasText = chatTextInput.value.trim().length > 0;
+      if (hasText) {
+        sendOrThumbBtn.className = "send-arrow-btn";
+        sendOrThumbBtn.textContent = "Send";
+      } else {
+        sendOrThumbBtn.className = "thumb-send-btn";
+        sendOrThumbBtn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>`;
+      }
+    }
+
+    chatTextInput.addEventListener("input", syncSendButtonState);
+
+    document.getElementById("btnEmojiInsert").addEventListener("click", () => {
+      chatTextInput.value += " :)";
+      chatTextInput.focus();
+      syncSendButtonState();
+    });
+
+    function openChatWith(friend) {
+      activeChatFriend = friend;
+      localStorage.setItem(getLastReadKey(friend.phone), String(Date.now()));
+      if (chatSummaryMap[friend.phone]) {
+        chatSummaryMap[friend.phone].unreadCount = 0;
+      }
+      if (currentTab === "chats") renderActiveTab();
+
+      const fVNum = formatVirtualNumber(friend.virtualNumber);
+      modalFriendAvatar.innerHTML = `<div class="msg-avatar-inner">${renderAvatarContent(friend.name, friend.avatarUrl)}</div><span class="online-dot"></span>`;
+      modalFriendName.textContent = `${friend.name} (${fVNum})`;
+      modalFriendPhone.textContent = `Active now • ${friend.phone}`;
+      chatTextInput.value = "";
+      syncSendButtonState();
+      chatModal.style.display = "flex";
+      chatTextInput.focus();
+
+      if (unsubMsgs) unsubMsgs();
+      const q = query(collection(db, "chats", roomId(me.phone, friend.phone), "messages"), orderBy("createdAt", "asc"));
+      unsubMsgs = onSnapshot(q, (snap) => {
+        chatMessages.innerHTML = "";
+        let lastDivider = "";
+
+        snap.forEach((d) => {
+          const m = d.data();
+          const divLabel = formatDateDivider(m.createdAt);
+          if (divLabel && divLabel !== lastDivider) {
+            lastDivider = divLabel;
+            const divEl = document.createElement("div");
+            divEl.className = "date-divider tabular";
+            divEl.textContent = divLabel;
+            chatMessages.appendChild(divEl);
+          }
+
+          const mine = m.senderPhone === me.phone;
+          const isThumb = m.text === "👍";
+          const line = document.createElement("div");
+          line.className = "msg-line " + (mine ? "me" : "other");
+
+          const bubble = document.createElement("div");
+          bubble.className = "bubble " + (mine ? "me" : "other") + (isThumb ? " thumb-bubble" : "");
+          bubble.textContent = m.text;
+
+          if (!mine) {
+            const av = document.createElement("div");
+            av.className = "mini-avatar";
+            av.innerHTML = renderAvatarContent(friend.name, friend.avatarUrl);
+            line.appendChild(av);
+          }
+
+          line.appendChild(bubble);
+          chatMessages.appendChild(line);
+        });
+
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        localStorage.setItem(getLastReadKey(friend.phone), String(Date.now()));
+      });
+    }
+
+    document.getElementById("closeChatModal").addEventListener("click", () => {
+      if (activeChatFriend) {
+        localStorage.setItem(getLastReadKey(activeChatFriend.phone), String(Date.now()));
+      }
+      if (unsubMsgs) unsubMsgs();
+      activeChatFriend = null;
+      chatModal.style.display = "none";
+      if (currentTab === "chats") renderActiveTab();
+    });
+
+    async function sendChatMessagePayload(text) {
+      if (!activeChatFriend || !me || !text) return;
+      await addDoc(collection(db, "chats", roomId(me.phone, activeChatFriend.phone), "messages"), {
+        senderPhone: me.phone,
+        receiverPhone: activeChatFriend.phone,
+        text,
+        createdAt: serverTimestamp()
+      });
+    }
+
+    chatMediaFileInput.addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const kb = Math.round((file.size || 0) / 1024);
+      const prefix = file.type.startsWith("image/")
+        ? "Photo"
+        : file.type.startsWith("video/")
+        ? "Video"
+        : "File";
+      const summary = `[${prefix}] ${file.name} (${kb} KB)`;
+
+      if (activeChatFriend && me) {
+        await sendChatMessagePayload(summary);
+      } else {
+        chatTextInput.value = chatTextInput.value ? `${chatTextInput.value} ${summary}` : summary;
+        syncSendButtonState();
+        showInfo("File Attached", `Selected file: <b style="color:#fff;">${esc(file.name)}</b> (${kb} KB)`);
+      }
+      event.target.value = "";
+    });
+
+    document.getElementById("btnAttachMediaChat").addEventListener("click", () => chatMediaFileInput.click());
+    document.getElementById("btnChatFilePlus").addEventListener("click", () => chatMediaFileInput.click());
+
+    chatSendForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeChatFriend || !me) return;
+      const typed = chatTextInput.value.trim();
+      const txt = typed || "👍";
+      chatTextInput.value = "";
+      syncSendButtonState();
+      await sendChatMessagePayload(txt);
+    });
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    const saved = localStorage.getItem("lets_chat_phone");
+    if (saved) {
+      getDoc(doc(db, "users", saved)).then(async (snap) => {
+        if (snap.exists()) {
+          const fixedUser = await ensureUserHasVirtualNumber(snap.data());
+          startSession(fixedUser);
+        }
+      }).catch(() => {});
+    }
+  </script>
+
+  <script>
+    // QR Scanner + My QR Code
+    (function setupQrScannerFeature() {
+      if (document.getElementById("qrModalBackdrop")) return;
+
+      const loadScript = (src) =>
+        new Promise((resolve) => {
+          if (document.querySelector('script[src="' + src + '"]')) return resolve();
+          const s = document.createElement("script");
+          s.src = src;
+          s.async = true;
+          s.onload = resolve;
+          s.onerror = resolve;
+          document.head.appendChild(s);
+        });
+
+      const style = document.createElement("style");
+      style.textContent = `
+        #qrModalBackdrop {
+          display: none; position: fixed; inset: 0;
+          background: rgba(0, 0, 0, 0.85); z-index: 9999;
+          align-items: center; justify-content: center; padding: 16px;
+        }
+        #qrModalBox {
+          width: 100%; max-width: 380px; background: #121116; color: #fff;
+          border-radius: 18px; padding: 18px; border: 1px solid rgba(255,255,255,0.08);
+        }
+        .qr-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .qr-close-btn { background: #19171e; color: #fff; border: 1px solid rgba(255,255,255,0.08); border-radius: 9px; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600; }
+        .qr-tabs { display: flex; gap: 6px; background: #19171e; padding: 4px; border-radius: 11px; margin-bottom: 14px; }
+        .qr-tab-btn { flex: 1; padding: 8px; border-radius: 8px; border: none; background: transparent; color: #9ca3af; cursor: pointer; font-size: 13px; font-weight: 600; }
+        .qr-tab-btn.active { background: #f43f5e; color: #fff; }
+        #qr-reader { width: 100%; border-radius: 12px; overflow: hidden; background: #000; }
+        #myQrBox { display: none; text-align: center; padding: 10px 0; }
+        #qrcodeCanvas { display: inline-block; background: #fff; padding: 12px; border-radius: 12px; margin: 10px auto; }
+        #qrResultText { margin-top: 10px; font-size: 12.5px; color: #34d399; word-break: break-all; }
+      `;
+      document.head.appendChild(style);
+
+      const modal = document.createElement("div");
+      modal.id = "qrModalBackdrop";
+      modal.innerHTML = `
+        <div id="qrModalBox">
+          <div class="qr-header">
+            <h3 style="margin:0;font-size:16px;font-weight:700;">QR Scanner</h3>
+            <button class="qr-close-btn" type="button" onclick="closeQrScannerModal()">Close</button>
+          </div>
+          <div class="qr-tabs">
+            <button id="tabScanBtn" class="qr-tab-btn active" type="button" onclick="switchQrTab('scan')">Scan</button>
+            <button id="tabMyQrBtn" class="qr-tab-btn" type="button" onclick="switchQrTab('myqr')">My QR</button>
+          </div>
+          <div id="qrScanSection">
+            <div id="qr-reader"></div>
+            <div id="qrResultText">Point camera at a QR code...</div>
+          </div>
+          <div id="myQrBox">
+            <p style="margin:0 0 6px;font-size:13px;color:#9ca3af;">Ask a friend to scan this QR code</p>
+            <div id="qrcodeCanvas"></div>
+            <div id="myQrValueText" class="tabular" style="font-size:12px;color:#9ca3af;margin-top:6px;"></div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      let html5QrScanner = null;
+      let isQrScanning = false;
+
+      function getCurrentUserQrPayload() {
+        return (
+          localStorage.getItem("letschat_user") ||
+          (window.me && (window.me.phone || window.me.name)) ||
+          "LETSCHAT_USER"
+        );
+      }
+
+      window.openQrScannerModal = async function () {
+        document.getElementById("qrModalBackdrop").style.display = "flex";
+        await loadScript("https://unpkg.com/html5-qrcode");
+        await loadScript("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js");
+        window.switchQrTab("scan");
+      };
+
+      window.closeQrScannerModal = async function () {
+        await stopQrCamera();
+        document.getElementById("qrModalBackdrop").style.display = "none";
+      };
+
+      window.switchQrTab = async function (tabName) {
+        const scanTabBtn = document.getElementById("tabScanBtn");
+        const myQrTabBtn = document.getElementById("tabMyQrBtn");
+        const scanSection = document.getElementById("qrScanSection");
+        const myQrBox = document.getElementById("myQrBox");
+
+        if (tabName === "scan") {
+          scanTabBtn.classList.add("active");
+          myQrTabBtn.classList.remove("active");
+          scanSection.style.display = "block";
+          myQrBox.style.display = "none";
+          await startQrCamera();
+        } else {
+          myQrTabBtn.classList.add("active");
+          scanTabBtn.classList.remove("active");
+          scanSection.style.display = "none";
+          myQrBox.style.display = "block";
+          await stopQrCamera();
+          renderMyQrCode();
+        }
+      };
+
+      async function startQrCamera() {
+        const resultEl = document.getElementById("qrResultText");
+        if (isQrScanning) return;
+        if (!window.Html5Qrcode) {
+          resultEl.style.color = "#fb7185";
+          resultEl.textContent = "QR scanner library unavailable.";
+          return;
+        }
+        try {
+          html5QrScanner = new Html5Qrcode("qr-reader");
+          isQrScanning = true;
+          resultEl.style.color = "#e5e7eb";
+          resultEl.textContent = "Starting camera...";
+          await html5QrScanner.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 220, height: 220 } },
+            (decodedText) => {
+              resultEl.style.color = "#34d399";
+              resultEl.textContent = "Scanned: " + decodedText;
+              stopQrCamera();
+            },
+            () => {}
+          );
+        } catch (err) {
+          isQrScanning = false;
+          resultEl.style.color = "#fb7185";
+          resultEl.textContent = "Camera error: " + (err && err.message ? err.message : "Allow permission");
+        }
+      }
+
+      async function stopQrCamera() {
+        if (html5QrScanner && isQrScanning) {
+          try {
+            await html5QrScanner.stop();
+            await html5QrScanner.clear();
+          } catch (e) {}
+        }
+        isQrScanning = false;
+      }
+
+      function renderMyQrCode() {
+        const container = document.getElementById("qrcodeCanvas");
+        const labelEl = document.getElementById("myQrValueText");
+        const payload = getCurrentUserQrPayload();
+        container.innerHTML = "";
+        labelEl.textContent = payload;
+        if (window.QRCode) {
+          new QRCode(container, { text: payload, width: 170, height: 170 });
+        }
+      }
+
+      document.addEventListener("click", (e) => {
+        const trigger = e.target.closest("[data-open-qr], #qrScanBtn, .qr-scan-trigger");
+        if (trigger) {
+          e.preventDefault();
+          window.openQrScannerModal();
+        }
+      });
+    })();
+
+    // Media Picker + Phone-Verified Forgot Password
+    (function setupExtraFeatures() {
+      window.triggerMediaOrFilePicker = function () {
+        const input = document.getElementById("chatMediaFileInput");
+        if (input) input.click();
+      };
+
+      window.handleForgotPassword = function (emailOrPhoneValue) {
+        if (typeof window.openPhoneVerifiedResetModal === "function") {
+          window.openPhoneVerifiedResetModal(emailOrPhoneValue || "");
+        }
+      };
+
+      document.addEventListener("click", (e) => {
+        if (e.target.closest("[data-open-media], #attachFileBtn, #mediaUploadBtn, .media-attach-trigger")) {
+          e.preventDefault();
+          window.triggerMediaOrFilePicker();
+        } else if (e.target.closest("[data-forgot-password], #forgotPasswordBtn, .forgot-password-trigger")) {
+          e.preventDefault();
+          window.handleForgotPassword();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
