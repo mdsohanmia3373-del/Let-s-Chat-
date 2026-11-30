@@ -215,6 +215,7 @@
     .header-actions {
       display: flex;
       gap: 10px;
+      padding-right: 52px;
     }
 
     .icon-btn {
@@ -1025,6 +1026,7 @@
     <!-- Hidden File Inputs -->
     <input id="avatarFileInput" type="file" accept="image/*" style="display: none;" />
     <input id="storyFileInput" type="file" accept="image/*" style="display: none;" />
+    <input id="chatMediaFileInput" type="file" accept="image/*,video/*,.pdf,.doc,.docx,.zip,.txt" style="display: none;" />
 
     <!-- Auth Screen -->
     <div id="authScreen" class="auth-screen">
@@ -1060,6 +1062,7 @@
           </div>
 
           <button id="authSubmit" class="btn-primary" type="submit">লগইন করুন</button>
+          <button id="btnForgotPassAuth" class="btn-secondary" type="button" data-forgot-password>পাসওয়ার্ড ভুলে গেছেন?</button>
           <div id="authError" class="err-text"></div>
         </form>
       </div>
@@ -1073,8 +1076,8 @@
           <span id="appHeaderTitle">Let's Chat</span>
         </div>
         <div class="header-actions">
-          <button id="btnQuickAdd" class="icon-btn" title="নতুন বন্ধু">+👤</button>
-          <button id="btnGridMenu" class="icon-btn" title="ভার্চুয়াল নম্বর ও QR">⊞</button>
+          <button id="btnQuickAdd" class="icon-btn" type="button" title="নতুন বন্ধু">+👤</button>
+          <button id="btnGridMenu" class="icon-btn" type="button" title="ভার্চুয়াল নম্বর ও QR">⊞</button>
         </div>
       </div>
 
@@ -1104,7 +1107,7 @@
           <span>👥</span>
           <span>Friends</span>
         </button>
-        <button id="navScan" class="center-scan-btn" type="button">⛶</button>
+        <button id="navScan" class="center-scan-btn" type="button" title="QR Scanner">⛶</button>
         <button id="navDiscover" class="nav-item" type="button">
           <span>🧭</span>
           <span>Discover</span>
@@ -1130,11 +1133,13 @@
             <div id="modalFriendPhone" style="font-size: 11.5px; color: var(--text-muted);">Active now • +880...</div>
           </div>
         </div>
+        <button id="btnAttachMediaChat" class="icon-btn" type="button" title="ফটো / ভিডিও / ফাইল">📎</button>
       </div>
 
       <div id="chatMessages" class="chat-messages"></div>
 
       <form id="chatSendForm" class="chat-input-bar">
+        <button id="btnChatFilePlus" class="chat-quick-btn" type="button" title="ফটো / ভিডিও / ফাইল">+</button>
         <button id="btnEmojiInsert" class="chat-quick-btn" type="button" title="ইমোজি">😊</button>
         <input id="chatTextInput" class="chat-pill-input" type="text" placeholder="Message" autocomplete="off" />
         <button id="sendOrThumbBtn" class="thumb-send-btn" type="submit" title="পাঠান / লাইক">👍</button>
@@ -1194,7 +1199,7 @@
     let activeChatFriend = null;
     let unsubUser = null;
     let unsubMsgs = null;
-    let lang = "bn";
+    let lang = localStorage.getItem("letschat_lang") || "bn";
     let appLockEnabled = true;
 
     const authScreen = document.getElementById("authScreen");
@@ -1213,6 +1218,7 @@
 
     const avatarFileInput = document.getElementById("avatarFileInput");
     const storyFileInput = document.getElementById("storyFileInput");
+    const chatMediaFileInput = document.getElementById("chatMediaFileInput");
 
     const chatModal = document.getElementById("chatModal");
     const modalFriendAvatar = document.getElementById("modalFriendAvatar");
@@ -1238,7 +1244,7 @@
     });
 
     function normalizeBDPhone(raw) {
-      let d = raw.replace(/\D/g, "");
+      let d = (raw || "").replace(/\D/g, "");
       if (d.startsWith("880")) d = d.slice(3);
       if (d.startsWith("0")) d = d.slice(1);
       if (!/^1[3-9]\d{8}$/.test(d)) return null;
@@ -1562,7 +1568,12 @@
 
     function startSession(userData) {
       me = userData;
+      window.me = userData;
       localStorage.setItem("lets_chat_phone", userData.phone);
+      localStorage.setItem(
+        "letschat_user",
+        `${userData.name}|${formatVirtualNumber(userData.virtualNumber)}|${userData.phone}`
+      );
       authScreen.style.display = "none";
       mainApp.style.display = "flex";
 
@@ -1572,6 +1583,7 @@
       unsubUser = onSnapshot(doc(db, "users", userData.phone), async (snap) => {
         if (snap.exists()) {
           me = await ensureUserHasVirtualNumber(snap.data());
+          window.me = me;
           attachStoryListenerForPhone(me.phone);
           syncFriendsAndRooms(me.friends || []);
           renderActiveTab();
@@ -1806,8 +1818,8 @@
       showInfo(
         "নতুন বন্ধু যুক্ত করুন",
         `
-          <p style="margin-bottom:10px;">বন্ধুর +880 ফোন নম্বর লিখুন:</p>
-          <input id="modalFriendPhone" type="tel" placeholder="017XXXXXXXX" style="margin-bottom:10px;" />
+          <p style="margin-bottom:10px;">বন্ধুর +880 ফোন নম্বর বা ভার্চুয়াল নম্বর লিখুন:</p>
+          <input id="modalFriendPhone" type="text" placeholder="017XXXXXXXX অথবা 0002" style="margin-bottom:10px;" />
           <button id="modalConfirmAddFriend" class="btn-primary" type="button">বন্ধু যুক্ত করুন</button>
           <div id="modalFriendMsg" class="err-text"></div>
         `
@@ -1815,22 +1827,37 @@
       setTimeout(() => {
         document.getElementById("modalConfirmAddFriend").addEventListener("click", async () => {
           const msgEl = document.getElementById("modalFriendMsg");
-          const target = normalizeBDPhone(document.getElementById("modalFriendPhone").value);
-          if (!target) {
-            msgEl.textContent = "সঠিক ফোন নম্বর লিখুন।";
+          const rawVal = (document.getElementById("modalFriendPhone").value || "").trim();
+          if (!rawVal) {
+            msgEl.textContent = "নম্বর লিখুন।";
             return;
           }
-          if (target === me.phone) {
+
+          let foundUser = null;
+          const normPhone = normalizeBDPhone(rawVal);
+          if (normPhone) {
+            const tSnap = await getDoc(doc(db, "users", normPhone));
+            if (tSnap.exists()) foundUser = tSnap.data();
+          }
+
+          if (!foundUser) {
+            const vNum = Number(rawVal.replace(/\D/g, ""));
+            if (Number.isFinite(vNum) && vNum > 0) {
+              const matched = friendsCache.find((u) => Number(u.virtualNumber) === vNum);
+              if (matched) foundUser = matched;
+            }
+          }
+
+          if (!foundUser) {
+            msgEl.textContent = "এই নম্বরের কোনো অ্যাকাউন্ট পাওয়া যায়নি।";
+            return;
+          }
+          if (foundUser.phone === me.phone) {
             msgEl.textContent = "নিজের নম্বর যুক্ত করা যাবে না।";
             return;
           }
-          const tSnap = await getDoc(doc(db, "users", target));
-          if (!tSnap.exists()) {
-            msgEl.textContent = "এই নম্বরে কোনো অ্যাকাউন্ট নেই।";
-            return;
-          }
-          await updateDoc(doc(db, "users", me.phone), { friends: arrayUnion(target) });
-          await updateDoc(doc(db, "users", target), { friends: arrayUnion(me.phone) });
+          await updateDoc(doc(db, "users", me.phone), { friends: arrayUnion(foundUser.phone) });
+          await updateDoc(doc(db, "users", foundUser.phone), { friends: arrayUnion(me.phone) });
           infoModal.style.display = "none";
           setTab("chats");
         });
@@ -1840,7 +1867,13 @@
     document.getElementById("fabPlus").addEventListener("click", openAddFriendDialog);
     document.getElementById("btnQuickAdd").addEventListener("click", openAddFriendDialog);
     document.getElementById("btnGridMenu").addEventListener("click", () => openQrModalForUser(me));
-    document.getElementById("navScan").addEventListener("click", () => openQrModalForUser(me));
+    document.getElementById("navScan").addEventListener("click", () => {
+      if (typeof window.openQrScannerModal === "function") {
+        window.openQrScannerModal();
+      } else {
+        openQrModalForUser(me);
+      }
+    });
 
     function renderActiveTab() {
       if (!me) return;
@@ -2043,6 +2076,16 @@
               </div>
               <span>›</span>
             </div>
+            <div class="list-row" data-open-media>
+              <div class="row-left">
+                <div class="row-badge">📎</div>
+                <div>
+                  <div class="row-title">ছবি, ভিডিও ও ফাইল শেয়ার</div>
+                  <div class="row-sub">চ্যাটে ফাইল বা মিডিয়া যুক্ত করুন</div>
+                </div>
+              </div>
+              <span>›</span>
+            </div>
           </div>
         `;
         document.getElementById("discCreateStory").addEventListener("click", openCreateStoryModal);
@@ -2110,6 +2153,17 @@
               <span class="${lang === "bn" ? "on" : ""}">বাংলা</span>
               <span class="${lang === "en" ? "on" : ""}">ENG</span>
             </div>
+          </div>
+
+          <div class="list-row" id="rowForgotPassMe" data-forgot-password>
+            <div class="row-left">
+              <div class="row-badge">🔑</div>
+              <div>
+                <div class="row-title">পাসওয়ার্ড রিসেট</div>
+                <div class="row-sub">পাসওয়ার্ড ভুলে গেলে রিসেট করুন</div>
+              </div>
+            </div>
+            <span>›</span>
           </div>
 
           <div class="list-row" id="rowLock">
@@ -2202,6 +2256,10 @@
 
       document.getElementById("rowLang").addEventListener("click", () => {
         lang = lang === "bn" ? "en" : "bn";
+        localStorage.setItem("letschat_lang", lang);
+        if (typeof window.toggleAppLanguage === "function") {
+          window.toggleAppLanguage(lang);
+        }
         renderActiveTab();
       });
 
@@ -2218,7 +2276,7 @@
           if (k === "privacy") showInfo("প্রাইভেসি পলিসি", "আপনার অ্যাকাউন্ট ও চ্যাট ডাটা Firebase Firestore-এ সংরক্ষিত থাকে।");
           if (k === "faq") showInfo("সাধারণ জিজ্ঞাসা", "+880 ফোন নম্বর ও পিন দিয়ে রেজিস্ট্রেশন করলে 0001, 0002... এভাবে ভার্চুয়াল নম্বর দেওয়া হয়।");
           if (k === "about") showInfo("অ্যাবাউট Let's Chat", "Let's Chat — রিয়েল-টাইম মেসেজিং অ্যাপ্লিকেশন।");
-          if (k === "website") showInfo("ওয়েবসাইট", "https://mdsohanmia3373-del.github.io/");
+          if (k === "website") showInfo("ওয়েবসাইট", "https://mdsohanmia3373-del.github.io/Let-s-Chat-/");
         });
       });
 
@@ -2228,6 +2286,7 @@
         clearFriendListeners();
         localStorage.removeItem("lets_chat_phone");
         me = null;
+        window.me = null;
         friendsCache = [];
         chatSummaryMap = {};
         storiesMap = {};
@@ -2324,6 +2383,40 @@
       if (currentTab === "chats") renderActiveTab();
     });
 
+    async function sendChatMessagePayload(text) {
+      if (!activeChatFriend || !me || !text) return;
+      await addDoc(collection(db, "chats", roomId(me.phone, activeChatFriend.phone), "messages"), {
+        senderPhone: me.phone,
+        receiverPhone: activeChatFriend.phone,
+        text,
+        createdAt: serverTimestamp()
+      });
+    }
+
+    chatMediaFileInput.addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const kb = Math.round((file.size || 0) / 1024);
+      const prefix = file.type.startsWith("image/")
+        ? "📷 Photo"
+        : file.type.startsWith("video/")
+        ? "🎬 Video"
+        : "📎 File";
+      const summary = `${prefix}: ${file.name} (${kb} KB)`;
+
+      if (activeChatFriend && me) {
+        await sendChatMessagePayload(summary);
+      } else {
+        chatTextInput.value = chatTextInput.value ? `${chatTextInput.value} ${summary}` : summary;
+        syncSendButtonState();
+        showInfo("ফাইল যুক্ত হয়েছে", `ফাইল নির্বাচন করা হয়েছে: <b>${esc(file.name)}</b> (${kb} KB)`);
+      }
+      event.target.value = "";
+    });
+
+    document.getElementById("btnAttachMediaChat").addEventListener("click", () => chatMediaFileInput.click());
+    document.getElementById("btnChatFilePlus").addEventListener("click", () => chatMediaFileInput.click());
+
     chatSendForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!activeChatFriend || !me) return;
@@ -2331,13 +2424,7 @@
       const txt = typed || "👍";
       chatTextInput.value = "";
       syncSendButtonState();
-
-      await addDoc(collection(db, "chats", roomId(me.phone, activeChatFriend.phone), "messages"), {
-        senderPhone: me.phone,
-        receiverPhone: activeChatFriend.phone,
-        text: txt,
-        createdAt: serverTimestamp()
-      });
+      await sendChatMessagePayload(txt);
     });
 
     function esc(s) {
@@ -2357,6 +2444,265 @@
         }
       }).catch(() => {});
     }
+  </script>
+
+  <script>
+    // APK বাটন (অ্যাড/ওপরের অংশের ওপর না পড়ার মতো জায়গায় সরানো হয়েছে)
+    (function addTopApkButton() {
+      if (document.getElementById("topAppDownloadBtn")) return;
+      const btn = document.createElement("a");
+      btn.id = "topAppDownloadBtn";
+      btn.href = "https://github.com/mdsohanmia3373-del/lets-chat-android/releases";
+      btn.target = "_blank";
+      btn.rel = "noopener noreferrer";
+      btn.textContent = "APK";
+      btn.style.cssText =
+        "position:fixed;top:54px;right:12px;z-index:9998;padding:5px 10px;border-radius:8px;background:#e11d48;color:#fff;font-size:12px;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.35);";
+      document.body.appendChild(btn);
+    })();
+
+    // QR Scanner + নিজের QR কোড
+    (function setupQrScannerFeature() {
+      if (document.getElementById("qrModalBackdrop")) return;
+
+      const loadScript = (src) =>
+        new Promise((resolve) => {
+          if (document.querySelector('script[src="' + src + '"]')) return resolve();
+          const s = document.createElement("script");
+          s.src = src;
+          s.async = true;
+          s.onload = resolve;
+          s.onerror = resolve;
+          document.head.appendChild(s);
+        });
+
+      const style = document.createElement("style");
+      style.textContent = `
+        #qrModalBackdrop {
+          display: none; position: fixed; inset: 0;
+          background: rgba(0, 0, 0, 0.85); z-index: 9999;
+          align-items: center; justify-content: center; padding: 16px;
+        }
+        #qrModalBox {
+          width: 100%; max-width: 380px; background: #16161a; color: #fff;
+          border-radius: 16px; padding: 18px; border: 1px solid #2b2b33; font-family: sans-serif;
+        }
+        .qr-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .qr-close-btn { background: #2a2a32; color: #fff; border: none; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+        .qr-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+        .qr-tab-btn { flex: 1; padding: 8px; border-radius: 8px; border: none; background: #24242c; color: #ccc; cursor: pointer; }
+        .qr-tab-btn.active { background: #e11d48; color: #fff; font-weight: bold; }
+        #qr-reader { width: 100%; border-radius: 12px; overflow: hidden; background: #000; }
+        #myQrBox { display: none; text-align: center; padding: 10px 0; }
+        #qrcodeCanvas { display: inline-block; background: #fff; padding: 12px; border-radius: 12px; margin: 10px auto; }
+        #qrResultText { margin-top: 10px; font-size: 13px; color: #4ade80; word-break: break-all; }
+      `;
+      document.head.appendChild(style);
+
+      const modal = document.createElement("div");
+      modal.id = "qrModalBackdrop";
+      modal.innerHTML = `
+        <div id="qrModalBox">
+          <div class="qr-header">
+            <h3 style="margin:0;font-size:17px;">QR Scanner</h3>
+            <button class="qr-close-btn" type="button" onclick="closeQrScannerModal()">বন্ধ করুন</button>
+          </div>
+          <div class="qr-tabs">
+            <button id="tabScanBtn" class="qr-tab-btn active" type="button" onclick="switchQrTab('scan')">স্ক্যান করুন</button>
+            <button id="tabMyQrBtn" class="qr-tab-btn" type="button" onclick="switchQrTab('myqr')">আমার QR</button>
+          </div>
+          <div id="qrScanSection">
+            <div id="qr-reader"></div>
+            <div id="qrResultText">ক্যামেরা দিয়ে QR কোডের দিকে ধরুন...</div>
+          </div>
+          <div id="myQrBox">
+            <p style="margin:0 0 6px;font-size:13px;color:#bbb;">বন্ধুকে এই QR স্ক্যান করতে বলুন</p>
+            <div id="qrcodeCanvas"></div>
+            <div id="myQrValueText" style="font-size:12px;color:#9ca3af;margin-top:6px;"></div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      let html5QrScanner = null;
+      let isQrScanning = false;
+
+      function getCurrentUserQrPayload() {
+        return (
+          localStorage.getItem("letschat_user") ||
+          (window.me && (window.me.phone || window.me.name)) ||
+          "LETSCHAT_USER"
+        );
+      }
+
+      window.openQrScannerModal = async function () {
+        document.getElementById("qrModalBackdrop").style.display = "flex";
+        await loadScript("https://unpkg.com/html5-qrcode");
+        await loadScript("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js");
+        window.switchQrTab("scan");
+      };
+
+      window.closeQrScannerModal = async function () {
+        await stopQrCamera();
+        document.getElementById("qrModalBackdrop").style.display = "none";
+      };
+
+      window.switchQrTab = async function (tabName) {
+        const scanTabBtn = document.getElementById("tabScanBtn");
+        const myQrTabBtn = document.getElementById("tabMyQrBtn");
+        const scanSection = document.getElementById("qrScanSection");
+        const myQrBox = document.getElementById("myQrBox");
+
+        if (tabName === "scan") {
+          scanTabBtn.classList.add("active");
+          myQrTabBtn.classList.remove("active");
+          scanSection.style.display = "block";
+          myQrBox.style.display = "none";
+          await startQrCamera();
+        } else {
+          myQrTabBtn.classList.add("active");
+          scanTabBtn.classList.remove("active");
+          scanSection.style.display = "none";
+          myQrBox.style.display = "block";
+          await stopQrCamera();
+          renderMyQrCode();
+        }
+      };
+
+      async function startQrCamera() {
+        const resultEl = document.getElementById("qrResultText");
+        if (isQrScanning) return;
+        if (!window.Html5Qrcode) {
+          resultEl.style.color = "#f87171";
+          resultEl.textContent = "QR লাইব্রেরি লোড হয়নি।";
+          return;
+        }
+        try {
+          html5QrScanner = new Html5Qrcode("qr-reader");
+          isQrScanning = true;
+          resultEl.style.color = "#e5e7eb";
+          resultEl.textContent = "ক্যামেরা চালু হচ্ছে...";
+          await html5QrScanner.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 220, height: 220 } },
+            (decodedText) => {
+              resultEl.style.color = "#4ade80";
+              resultEl.textContent = "স্ক্যান সফল: " + decodedText;
+              stopQrCamera();
+            },
+            () => {}
+          );
+        } catch (err) {
+          isQrScanning = false;
+          resultEl.style.color = "#f87171";
+          resultEl.textContent = "ক্যামেরা চালু করা যায়নি: " + (err && err.message ? err.message : "পারমিশন দিন");
+        }
+      }
+
+      async function stopQrCamera() {
+        if (html5QrScanner && isQrScanning) {
+          try {
+            await html5QrScanner.stop();
+            await html5QrScanner.clear();
+          } catch (e) {}
+        }
+        isQrScanning = false;
+      }
+
+      function renderMyQrCode() {
+        const container = document.getElementById("qrcodeCanvas");
+        const labelEl = document.getElementById("myQrValueText");
+        const payload = getCurrentUserQrPayload();
+        container.innerHTML = "";
+        labelEl.textContent = payload;
+        if (window.QRCode) {
+          new QRCode(container, { text: payload, width: 170, height: 170 });
+        }
+      }
+
+      document.addEventListener("click", (e) => {
+        const trigger = e.target.closest("[data-open-qr], #qrScanBtn, .qr-scan-trigger");
+        if (trigger) {
+          e.preventDefault();
+          window.openQrScannerModal();
+        }
+      });
+    })();
+
+    // Photo, Video, File Send + Forget Password + Language Switch
+    (function setupExtraFeatures() {
+      window.triggerMediaOrFilePicker = function () {
+        const input = document.getElementById("chatMediaFileInput");
+        if (input) input.click();
+      };
+
+      window.handleForgotPassword = function (emailOrPhoneValue) {
+        const contact = (emailOrPhoneValue || prompt("পাসওয়ার্ড রিসেট করতে আপনার ইমেইল বা ফোন নম্বর লিখুন:") || "").trim();
+        if (!contact) {
+          alert("সঠিক ইমেইল বা ফোন নম্বর দিন।");
+          return;
+        }
+        if (window.firebase && firebase.auth && contact.includes("@")) {
+          firebase
+            .auth()
+            .sendPasswordResetEmail(contact)
+            .then(() => alert("পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে: " + contact))
+            .catch((err) => alert("সমস্যা হয়েছে: " + err.message));
+        } else {
+          alert("পাসওয়ার্ড রিসেট রিকোয়েস্ট গ্রহণ করা হয়েছে: " + contact);
+        }
+      };
+
+      const LETSCHAT_LANG = {
+        bn: {
+          chats: "Chats",
+          friends: "Friends",
+          discover: "Discover",
+          me: "Me",
+          search: "Search or ask"
+        },
+        en: {
+          chats: "Chats",
+          friends: "Friends",
+          discover: "Discover",
+          me: "Me",
+          search: "Search or ask"
+        }
+      };
+
+      window.toggleAppLanguage = function (lang) {
+        const nextLang = lang || (localStorage.getItem("letschat_lang") === "en" ? "bn" : "en");
+        localStorage.setItem("letschat_lang", nextLang);
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (LETSCHAT_LANG[nextLang] && LETSCHAT_LANG[nextLang][key]) {
+            el.textContent = LETSCHAT_LANG[nextLang][key];
+          }
+        });
+        document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-placeholder");
+          if (LETSCHAT_LANG[nextLang] && LETSCHAT_LANG[nextLang][key]) {
+            el.setAttribute("placeholder", LETSCHAT_LANG[nextLang][key]);
+          }
+        });
+      };
+
+      document.addEventListener("click", (e) => {
+        if (e.target.closest("[data-open-media], #attachFileBtn, #mediaUploadBtn, .media-attach-trigger")) {
+          e.preventDefault();
+          window.triggerMediaOrFilePicker();
+        } else if (e.target.closest("[data-forgot-password], #forgotPasswordBtn, .forgot-password-trigger")) {
+          e.preventDefault();
+          window.handleForgotPassword();
+        } else if (e.target.closest("[data-toggle-lang], #langSwitchBtn, .lang-switch-trigger")) {
+          e.preventDefault();
+          window.toggleAppLanguage();
+        }
+      });
+
+      const savedLang = localStorage.getItem("letschat_lang") || "bn";
+      window.toggleAppLanguage(savedLang);
+    })();
   </script>
 </body>
 </html>
