@@ -151,7 +151,7 @@
       outline: none;
     }
 
-    input:focus, textarea:focus {
+    input:focus, textarea:focus, select:focus {
       border-color: var(--accent);
     }
 
@@ -697,6 +697,139 @@
       font-weight: 700;
     }
 
+    /* Own Video Feed & XP Badge System */
+    .xp-summary-card {
+      padding: 14px;
+      background: linear-gradient(135deg, #1f0912 0%, #120d10 100%);
+      border: 1px solid #4c1724;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+
+    .xp-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .xp-pill {
+      background: rgba(239, 35, 60, 0.2);
+      border: 1px solid rgba(239, 35, 60, 0.45);
+      color: #ff758f;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .xp-bar-track {
+      width: 100%;
+      height: 8px;
+      background: #27151c;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff2a4b, #ef233c);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .badge-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .badge-chip {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .badge-chip-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffe4e9;
+    }
+
+    .badge-chip-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .video-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .video-card-head {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .video-player-box {
+      width: 100%;
+      background: #050507;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    .video-player-box video {
+      width: 100%;
+      max-height: 300px;
+      display: block;
+      object-fit: cover;
+      background: #050507;
+    }
+
+    .video-card-body {
+      padding: 12px;
+    }
+
+    .video-actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .like-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .like-action-btn.liked {
+      background: rgba(239, 35, 60, 0.22);
+      border-color: var(--accent-bright);
+      color: #ff6b81;
+    }
+
     .fab-plus {
       position: fixed;
       bottom: 88px;
@@ -1027,6 +1160,7 @@
     <input id="avatarFileInput" type="file" accept="image/*" style="display: none;" />
     <input id="storyFileInput" type="file" accept="image/*" style="display: none;" />
     <input id="chatMediaFileInput" type="file" accept="image/*,video/*,.pdf,.doc,.docx,.zip,.txt" style="display: none;" />
+    <input id="videoUploadInput" type="file" accept="video/*" style="display: none;" />
 
     <!-- Auth Screen -->
     <div id="authScreen" class="auth-screen">
@@ -1091,7 +1225,7 @@
       <div class="top-pills">
         <button id="pillChats" class="pill-btn" type="button">Chats</button>
         <button id="pillFriends" class="pill-btn" type="button">Friends</button>
-        <button id="pillDiscover" class="pill-btn" type="button">Discover</button>
+        <button id="pillVideo" class="pill-btn" type="button">Video</button>
       </div>
 
       <div id="contentArea" class="content-area"></div>
@@ -1108,9 +1242,9 @@
           <span>Friends</span>
         </button>
         <button id="navScan" class="center-scan-btn" type="button" title="QR Scanner">⛶</button>
-        <button id="navDiscover" class="nav-item" type="button">
-          <span>🧭</span>
-          <span>Discover</span>
+        <button id="navVideo" class="nav-item" type="button">
+          <span>🎬</span>
+          <span>Video</span>
         </button>
         <button id="navMe" class="nav-item active" type="button">
           <span>👤</span>
@@ -1187,15 +1321,58 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    const BADGE_CATEGORIES = [
+      { id: "story", title: "কাহিনীকার পদক", desc: "ছোট-ছোট গল্প ও বর্ণনা" },
+      { id: "study", title: "পড়ার ওস্তাদ পদক", desc: "পড়াশোনা ও শেখার ভিডিও" },
+      { id: "fashion", title: "ফ্যাশন কুইন পদক", desc: "মেকআপ ও স্টাইল শেয়ার" },
+      { id: "humor", title: "মজার মুহূর্ত পদক", desc: "মজার ও বিনোদনমূলক ভিডিও" }
+    ];
+
+    const DEFAULT_VIDEOS = [
+      {
+        id: "vid_seed_1",
+        title: "ছোট গল্প: বৃষ্টির বিকেলে নতুন শুরু",
+        category: "story",
+        creatorName: "Let's Chat Creator",
+        creatorPhone: "+8801700000001",
+        creatorVNum: "0001",
+        videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        likes: 12
+      },
+      {
+        id: "vid_seed_2",
+        title: "পড়ার ওস্তাদ: দ্রুত মনে রাখার কৌশল",
+        category: "study",
+        creatorName: "Study Hub",
+        creatorPhone: "+8801700000002",
+        creatorVNum: "0002",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+        likes: 9
+      },
+      {
+        id: "vid_seed_3",
+        title: "ফ্যাশন কুইন: সিম্পল লুক ও কেয়ার টিপস",
+        category: "fashion",
+        creatorName: "Style Studio",
+        creatorPhone: "+8801700000003",
+        creatorVNum: "0003",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+        likes: 15
+      }
+    ];
+
     let authMode = "login";
-    let currentTab = "me"; // "chats" | "friends" | "discover" | "me"
+    let currentTab = "me"; // "chats" | "friends" | "video" | "me"
     let me = null;
     let friendsCache = [];
     let chatSummaryMap = {};
-    let storiesMap = {}; // phone -> { text, imageData, createdAtMs, name, avatarUrl }
+    let storiesMap = {};
+    let videosList = [];
+    let likedVideoIds = new Set();
     let friendListeners = {};
     let chatRoomListeners = {};
     let storyListeners = {};
+    let unsubVideos = null;
     let activeChatFriend = null;
     let unsubUser = null;
     let unsubMsgs = null;
@@ -1219,6 +1396,7 @@
     const avatarFileInput = document.getElementById("avatarFileInput");
     const storyFileInput = document.getElementById("storyFileInput");
     const chatMediaFileInput = document.getElementById("chatMediaFileInput");
+    const videoUploadInput = document.getElementById("videoUploadInput");
 
     const chatModal = document.getElementById("chatModal");
     const modalFriendAvatar = document.getElementById("modalFriendAvatar");
@@ -1292,6 +1470,78 @@
         chatId: "letchat_" + formatted
       });
       return updated;
+    }
+
+    // অনুভবাঙ্ক (XP), ৫টি স্তর (Level 1-5) এবং সর্বোচ্চ স্তরে 'দিব্য' উপাধি হিসাব
+    function computeUserXpAndBadges(userObj) {
+      const catXp = Object.assign(
+        { story: 0, study: 0, fashion: 0, humor: 0 },
+        userObj?.categoryXp || {}
+      );
+      const ownVideos = videosList.filter((v) => v.creatorPhone === userObj?.phone);
+      const ownLikesSum = ownVideos.reduce((acc, v) => acc + Number(v.likes || 0), 0);
+      const savedTotalXp = Number(userObj?.xp || 0);
+      const totalXp = Math.max(savedTotalXp, ownVideos.length * 15 + ownLikesSum * 5);
+
+      const getTier = (pts) => {
+        const level = Math.min(5, Math.max(1, Math.floor(pts / 25) + 1));
+        const isDivine = pts >= 125 || level >= 5;
+        return { level, isDivine, rankLabel: isDivine ? "দিব্য" : `স্তর ${level}/৫` };
+      };
+
+      const badgeProgress = BADGE_CATEGORIES.map((cat) => {
+        const pts = Number(catXp[cat.id] || 0);
+        const tier = getTier(pts);
+        return {
+          ...cat,
+          xp: pts,
+          level: tier.level,
+          isDivine: tier.isDivine,
+          rankLabel: tier.rankLabel
+        };
+      });
+
+      const topBadge = [...badgeProgress].sort((a, b) => b.xp - a.xp)[0] || badgeProgress[0];
+      const overallTier = getTier(totalXp);
+      const nextLevelThreshold = Math.min(125, overallTier.level * 25);
+      const pct = Math.min(100, Math.round((totalXp / Math.max(1, nextLevelThreshold)) * 100));
+
+      return {
+        totalXp,
+        level: overallTier.level,
+        isDivine: overallTier.isDivine,
+        rankLabel: overallTier.rankLabel,
+        topBadge,
+        badgeProgress,
+        pct
+      };
+    }
+
+    async function awardXpAndBadge(targetPhone, categoryId, xpGain) {
+      if (!targetPhone || !xpGain) return;
+      const catKey = BADGE_CATEGORIES.some((c) => c.id === categoryId) ? categoryId : "story";
+      const ref = doc(db, "users", targetPhone);
+      await runTransaction(db, async (tx) => {
+        const snap = await tx.get(ref);
+        if (!snap.exists()) return;
+        const data = snap.data();
+        const nextXp = Number(data.xp || 0) + xpGain;
+        const prevCat = Number(data.categoryXp?.[catKey] || 0);
+        tx.set(
+          ref,
+          {
+            xp: nextXp,
+            categoryXp: {
+              story: Number(data.categoryXp?.story || 0) + (catKey === "story" ? xpGain : 0),
+              study: Number(data.categoryXp?.study || 0) + (catKey === "study" ? xpGain : 0),
+              fashion: Number(data.categoryXp?.fashion || 0) + (catKey === "fashion" ? xpGain : 0),
+              humor: Number(data.categoryXp?.humor || 0) + (catKey === "humor" ? xpGain : 0),
+              [catKey]: prevCat + xpGain
+            }
+          },
+          { merge: true }
+        );
+      });
     }
 
     function compressImageToDataUrl(file, maxSize, quality) {
@@ -1511,6 +1761,8 @@
             phone,
             avatarUrl: "",
             note: "",
+            xp: 0,
+            categoryXp: { story: 0, study: 0, fashion: 0, humor: 0 },
             pinHash,
             friends: [],
             createdAt: new Date().toISOString()
@@ -1540,9 +1792,11 @@
       Object.values(friendListeners).forEach((fn) => fn && fn());
       Object.values(chatRoomListeners).forEach((fn) => fn && fn());
       Object.values(storyListeners).forEach((fn) => fn && fn());
+      if (unsubVideos) unsubVideos();
       friendListeners = {};
       chatRoomListeners = {};
       storyListeners = {};
+      unsubVideos = null;
     }
 
     function attachStoryListenerForPhone(targetPhone) {
@@ -1566,9 +1820,42 @@
       });
     }
 
+    function attachVideosFeedListener() {
+      if (unsubVideos) return;
+      const qVid = query(collection(db, "videos"), orderBy("createdAtMs", "desc"), limit(30));
+      unsubVideos = onSnapshot(
+        qVid,
+        (snap) => {
+          const remoteVids = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          const merged = [...remoteVids];
+          DEFAULT_VIDEOS.forEach((def) => {
+            if (!merged.some((item) => item.id === def.id)) {
+              merged.push(def);
+            }
+          });
+          videosList = merged;
+          if (currentTab === "video" || currentTab === "me") {
+            renderActiveTab();
+          }
+        },
+        () => {
+          videosList = [...DEFAULT_VIDEOS];
+          if (currentTab === "video" || currentTab === "me") {
+            renderActiveTab();
+          }
+        }
+      );
+    }
+
     function startSession(userData) {
       me = userData;
       window.me = userData;
+      try {
+        likedVideoIds = new Set(JSON.parse(localStorage.getItem(`letschat_liked_vids_${userData.phone}`) || "[]"));
+      } catch (e) {
+        likedVideoIds = new Set();
+      }
+
       localStorage.setItem("lets_chat_phone", userData.phone);
       localStorage.setItem(
         "letschat_user",
@@ -1578,6 +1865,7 @@
       mainApp.style.display = "flex";
 
       attachStoryListenerForPhone(userData.phone);
+      attachVideosFeedListener();
 
       if (unsubUser) unsubUser();
       unsubUser = onSnapshot(doc(db, "users", userData.phone), async (snap) => {
@@ -1676,24 +1964,136 @@
 
     function setTab(tab) {
       currentTab = tab;
-      ["chats", "friends", "discover", "me"].forEach((t) => {
-        document.getElementById("nav" + t[0].toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
-        const pill = document.getElementById("pill" + t[0].toUpperCase() + t.slice(1));
-        if (pill) pill.classList.toggle("active", t === tab);
+      ["chats", "friends", "video", "me"].forEach((t) => {
+        const cap = t[0].toUpperCase() + t.slice(1);
+        const navEl = document.getElementById("nav" + cap);
+        if (navEl) navEl.classList.toggle("active", t === tab);
+        const pillEl = document.getElementById("pill" + cap);
+        if (pillEl) pillEl.classList.toggle("active", t === tab);
       });
       renderActiveTab();
     }
 
     document.getElementById("navChats").addEventListener("click", () => setTab("chats"));
     document.getElementById("navFriends").addEventListener("click", () => setTab("friends"));
-    document.getElementById("navDiscover").addEventListener("click", () => setTab("discover"));
+    document.getElementById("navVideo").addEventListener("click", () => setTab("video"));
     document.getElementById("navMe").addEventListener("click", () => setTab("me"));
 
     document.getElementById("pillChats").addEventListener("click", () => setTab("chats"));
     document.getElementById("pillFriends").addEventListener("click", () => setTab("friends"));
-    document.getElementById("pillDiscover").addEventListener("click", () => setTab("discover"));
+    document.getElementById("pillVideo").addEventListener("click", () => setTab("video"));
 
     globalSearch.addEventListener("input", () => renderActiveTab());
+
+    // নতুন ভিডিও যুক্ত করা (নিজস্ব অ্যাপ ভিডিও ফিড + অনুভবাঙ্ক পয়েন্ট)
+    function openAddVideoModal() {
+      let pickedVideoUrl = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
+      showInfo(
+        "নতুন ভিডিও যুক্ত করুন",
+        `
+          <div class="field">
+            <label>ভিডিওর শিরোনাম</label>
+            <input id="vidTitleInput" type="text" placeholder="যেমন: ছোট গল্প / পড়াশোনার টিপস / ফ্যাশন" />
+          </div>
+          <div class="field">
+            <label>ক্যাটাগরি ও পদক</label>
+            <select id="vidCategorySelect">
+              <option value="story">কাহিনীকার পদক (গল্প ও বর্ণনা)</option>
+              <option value="study">পড়ার ওস্তাদ পদক (পড়াশোনা)</option>
+              <option value="fashion">ফ্যাশন কুইন পদক (মেকআপ ও ফ্যাশন)</option>
+              <option value="humor">মজার মুহূর্ত পদক (মজার ভিডিও)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>ভিডিও লিংক (MP4 / WebM)</label>
+            <input id="vidUrlInput" type="url" value="${esc(pickedVideoUrl)}" placeholder="https://.../video.mp4" />
+          </div>
+          <button id="btnPickLocalVideo" class="btn-secondary" type="button">🎬 ডিভাইস থেকে ভিডিও ফাইল বাছুন</button>
+          <button id="btnPublishVideo" class="btn-primary" type="button">ভিডিও পোস্ট করুন (+১৫ XP)</button>
+          <div id="vidErrMsg" class="err-text"></div>
+        `
+      );
+
+      setTimeout(() => {
+        const urlInput = document.getElementById("vidUrlInput");
+        const pickBtn = document.getElementById("btnPickLocalVideo");
+        const pubBtn = document.getElementById("btnPublishVideo");
+        const errEl = document.getElementById("vidErrMsg");
+
+        pickBtn.addEventListener("click", () => {
+          videoUploadInput.onchange = (ev) => {
+            const f = ev.target.files?.[0];
+            if (!f) return;
+            const localUrl = URL.createObjectURL(f);
+            pickedVideoUrl = localUrl;
+            if (urlInput) urlInput.value = localUrl;
+          };
+          videoUploadInput.click();
+        });
+
+        pubBtn.addEventListener("click", async () => {
+          const title = (document.getElementById("vidTitleInput")?.value || "").trim();
+          const category = document.getElementById("vidCategorySelect")?.value || "story";
+          const videoUrl = (document.getElementById("vidUrlInput")?.value || "").trim();
+          if (!title || !videoUrl) {
+            errEl.textContent = "শিরোনাম ও ভিডিও লিংক/ফাইল দিন।";
+            return;
+          }
+
+          const newItem = {
+            id: "vid_" + Date.now(),
+            title,
+            category,
+            creatorName: me.name,
+            creatorPhone: me.phone,
+            creatorVNum: formatVirtualNumber(me.virtualNumber),
+            videoUrl,
+            likes: 1,
+            createdAtMs: Date.now()
+          };
+
+          try {
+            await addDoc(collection(db, "videos"), newItem);
+            await awardXpAndBadge(me.phone, category, 15);
+          } catch (e) {
+            videosList = [newItem, ...videosList];
+            me = {
+              ...me,
+              xp: Number(me.xp || 0) + 15,
+              categoryXp: {
+                ...(me.categoryXp || {}),
+                [category]: Number(me.categoryXp?.[category] || 0) + 15
+              }
+            };
+          }
+
+          infoModal.style.display = "none";
+          renderActiveTab();
+        });
+      }, 30);
+    }
+
+    async function handleToggleVideoLike(vidId) {
+      if (!me) return;
+      const target = videosList.find((v) => v.id === vidId);
+      if (!target) return;
+
+      const alreadyLiked = likedVideoIds.has(vidId);
+      if (alreadyLiked) {
+        likedVideoIds.delete(vidId);
+        target.likes = Math.max(0, Number(target.likes || 0) - 1);
+      } else {
+        likedVideoIds.add(vidId);
+        target.likes = Number(target.likes || 0) + 1;
+        await awardXpAndBadge(target.creatorPhone, target.category || "story", 5);
+        if (target.creatorPhone !== me.phone) {
+          await awardXpAndBadge(me.phone, target.category || "story", 2);
+        }
+      }
+
+      localStorage.setItem(`letschat_liked_vids_${me.phone}`, JSON.stringify([...likedVideoIds]));
+      renderActiveTab();
+    }
 
     // Profile Picture Upload Handler
     avatarFileInput.addEventListener("change", async (e) => {
@@ -1864,7 +2264,10 @@
       }, 30);
     }
 
-    document.getElementById("fabPlus").addEventListener("click", openAddFriendDialog);
+    document.getElementById("fabPlus").addEventListener("click", () => {
+      if (currentTab === "video") openAddVideoModal();
+      else openAddFriendDialog();
+    });
     document.getElementById("btnQuickAdd").addEventListener("click", openAddFriendDialog);
     document.getElementById("btnGridMenu").addEventListener("click", () => openQrModalForUser(me));
     document.getElementById("navScan").addEventListener("click", () => {
@@ -1880,6 +2283,7 @@
       const q = globalSearch.value.trim().toLowerCase();
       const myVNum = formatVirtualNumber(me.virtualNumber);
       const myStory = storiesMap[me.phone];
+      const xpStats = computeUserXpAndBadges(me);
 
       if (currentTab === "chats") {
         const activeFriends = friendsCache.filter((f) => (me.friends || []).includes(f.phone));
@@ -2042,55 +2446,86 @@
         return;
       }
 
-      if (currentTab === "discover") {
-        contentArea.innerHTML = `
-          <div class="section-title">Discover</div>
-          <div class="card">
-            <div class="list-row" id="discCreateStory">
-              <div class="row-left">
-                <div class="row-badge">✦</div>
-                <div>
-                  <div class="row-title">নতুন স্টোরি দিন</div>
-                  <div class="row-sub">লেখা বা ছবি দিয়ে ২৪ ঘণ্টার স্টোরি পোস্ট করুন</div>
-                </div>
+      if (currentTab === "video") {
+        const feedSource = videosList.length ? videosList : DEFAULT_VIDEOS;
+        const filteredVideos = feedSource.filter((v) => {
+          return (
+            (v.title || "").toLowerCase().includes(q) ||
+            (v.creatorName || "").toLowerCase().includes(q) ||
+            (v.category || "").toLowerCase().includes(q)
+          );
+        });
+
+        const xpPanelHtml = `
+          <div class="xp-summary-card">
+            <div class="xp-top-row">
+              <div>
+                <div style="font-size:14px;font-weight:800;color:#ffffff;">${esc(xpStats.topBadge.title)} • ${esc(xpStats.rankLabel)}</div>
+                <div style="font-size:11.5px;color:var(--text-muted);">মোট অনুভবাঙ্ক: <b>${xpStats.totalXp} XP</b> (সর্বোচ্চ স্তরে "দিব্য")</div>
               </div>
-              <span>›</span>
+              <span class="xp-pill">${xpStats.isDivine ? "✦ দিব্য" : `স্তর ${xpStats.level}/৫`}</span>
             </div>
-            <div class="list-row" id="discAddFriend">
-              <div class="row-left">
-                <div class="row-badge">+</div>
-                <div>
-                  <div class="row-title">ফোন নম্বর দিয়ে বন্ধু খুঁজুন</div>
-                  <div class="row-sub">নতুন বন্ধু যুক্ত করতে চাপুন</div>
+            <div class="xp-bar-track">
+              <div class="xp-bar-fill" style="width:${xpStats.pct}%;"></div>
+            </div>
+            <div class="badge-grid">
+              ${xpStats.badgeProgress
+                .map(
+                  (b) => `
+                <div class="badge-chip">
+                  <div class="badge-chip-title">${esc(b.title)}</div>
+                  <div class="badge-chip-meta">${b.xp} XP • ${b.isDivine ? "দিব্য" : `স্তর ${b.level}/৫`}</div>
                 </div>
-              </div>
-              <span>›</span>
+              `
+                )
+                .join("")}
             </div>
-            <div class="list-row" id="discQr">
-              <div class="row-left">
-                <div class="row-badge">${esc(myVNum)}</div>
-                <div>
-                  <div class="row-title">আমার ভার্চুয়াল নম্বর ও QR কোড</div>
-                  <div class="row-sub">ভার্চুয়াল নম্বর: ${esc(myVNum)}</div>
-                </div>
-              </div>
-              <span>›</span>
-            </div>
-            <div class="list-row" data-open-media>
-              <div class="row-left">
-                <div class="row-badge">📎</div>
-                <div>
-                  <div class="row-title">ছবি, ভিডিও ও ফাইল শেয়ার</div>
-                  <div class="row-sub">চ্যাটে ফাইল বা মিডিয়া যুক্ত করুন</div>
-                </div>
-              </div>
-              <span>›</span>
-            </div>
+            <button id="btnOpenAddVideoTop" class="btn-primary" type="button" style="margin-top:12px;">+ নতুন ভিডিও যুক্ত করুন</button>
           </div>
         `;
-        document.getElementById("discCreateStory").addEventListener("click", openCreateStoryModal);
-        document.getElementById("discAddFriend").addEventListener("click", openAddFriendDialog);
-        document.getElementById("discQr").addEventListener("click", () => openQrModalForUser(me));
+
+        const cardsHtml = filteredVideos.length
+          ? filteredVideos
+              .map((v) => {
+                const catObj = BADGE_CATEGORIES.find((c) => c.id === v.category) || BADGE_CATEGORIES[0];
+                const isLiked = likedVideoIds.has(v.id);
+                return `
+                  <div class="video-card">
+                    <div class="video-card-head">
+                      <div>
+                        <div style="font-size:14px;font-weight:700;">${esc(v.creatorName || "Creator")} <span class="vnum-badge">${esc(v.creatorVNum || "0001")}</span></div>
+                        <div style="font-size:11px;color:var(--text-muted);">${esc(catObj.title)}</div>
+                      </div>
+                      <span class="xp-pill">${esc(catObj.title.split(" ")[0])}</span>
+                    </div>
+                    <div class="video-player-box">
+                      <video src="${esc(v.videoUrl)}" controls playsinline preload="metadata"></video>
+                    </div>
+                    <div class="video-card-body">
+                      <div style="font-size:14px;font-weight:600;color:#ffffff;">${esc(v.title)}</div>
+                      <div class="video-actions-bar">
+                        <button class="like-action-btn ${isLiked ? "liked" : ""}" type="button" data-like-vid="${esc(v.id)}">
+                          <span>${isLiked ? "❤️" : "🤍"}</span>
+                          <span>লাইক</span>
+                          <span>(${Number(v.likes || 0)})</span>
+                        </button>
+                        <span style="font-size:11.5px;color:var(--text-muted);">জনপ্রিয়তা: +${Number(v.likes || 0) * 5} XP</span>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")
+          : `<div class="card"><div class="list-row"><div class="row-sub">কোনো ভিডিও পাওয়া যায়নি।</div></div></div>`;
+
+        contentArea.innerHTML = `${xpPanelHtml}${cardsHtml}`;
+
+        const addVidBtn = document.getElementById("btnOpenAddVideoTop");
+        if (addVidBtn) addVidBtn.addEventListener("click", openAddVideoModal);
+
+        contentArea.querySelectorAll("[data-like-vid]").forEach((btn) => {
+          btn.addEventListener("click", () => handleToggleVideoLike(btn.dataset.likeVid));
+        });
         return;
       }
 
@@ -2104,6 +2539,7 @@
             <div>
               <div style="font-weight:700;font-size:15px;">${esc(me.name)}</div>
               <div style="font-size:12px;color:var(--text-muted);">${esc(me.phone)}</div>
+              <div style="margin-top:4px;"><span class="xp-pill">${esc(xpStats.topBadge.title)} • ${esc(xpStats.rankLabel)} • ${xpStats.totalXp} XP</span></div>
             </div>
           </div>
           <button id="btnEditName" class="icon-btn" type="button" title="নাম পরিবর্তন">✎</button>
@@ -2275,7 +2711,7 @@
           const k = row.dataset.info;
           if (k === "privacy") showInfo("প্রাইভেসি পলিসি", "আপনার অ্যাকাউন্ট ও চ্যাট ডাটা Firebase Firestore-এ সংরক্ষিত থাকে।");
           if (k === "faq") showInfo("সাধারণ জিজ্ঞাসা", "+880 ফোন নম্বর ও পিন দিয়ে রেজিস্ট্রেশন করলে 0001, 0002... এভাবে ভার্চুয়াল নম্বর দেওয়া হয়।");
-          if (k === "about") showInfo("অ্যাবাউট Let's Chat", "Let's Chat — রিয়েল-টাইম মেসেজিং অ্যাপ্লিকেশন।");
+          if (k === "about") showInfo("অ্যাবাউট Let's Chat", "Let's Chat — রিয়েল-টাইম মেসেজিং ও শর্ট-ভিডিও অ্যাপ্লিকেশন।");
           if (k === "website") showInfo("ওয়েবসাইট", "https://mdsohanmia3373-del.github.io/Let-s-Chat-/");
         });
       });
@@ -2447,7 +2883,7 @@
   </script>
 
   <script>
-    // APK বাটন (অ্যাড/ওপরের অংশের ওপর না পড়ার মতো জায়গায় সরানো হয়েছে)
+    // APK বাটন
     (function addTopApkButton() {
       if (document.getElementById("topAppDownloadBtn")) return;
       const btn = document.createElement("a");
@@ -2657,14 +3093,14 @@
         bn: {
           chats: "Chats",
           friends: "Friends",
-          discover: "Discover",
+          video: "Video",
           me: "Me",
           search: "Search or ask"
         },
         en: {
           chats: "Chats",
           friends: "Friends",
-          discover: "Discover",
+          video: "Video",
           me: "Me",
           search: "Search or ask"
         }
